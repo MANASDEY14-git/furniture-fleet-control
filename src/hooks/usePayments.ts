@@ -159,3 +159,46 @@ export const useCancelPayment = () => {
 };
 
 export const useDeletePayment = useCancelPayment;
+
+export interface UpdatePaymentMetadataParams {
+  id: string;
+  description?: string;
+  transaction_reference?: string;
+  notes?: string;
+}
+
+export const useUpdatePaymentMetadata = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (params: UpdatePaymentMetadataParams) => {
+      const { data, error } = await (supabase as any).rpc('update_payment_metadata', {
+        p_payment_id: params.id,
+        p_description: params.description ?? null,
+        p_transaction_reference: params.transaction_reference ?? null,
+        p_notes: params.notes ?? null,
+      });
+
+      if (error) throw error;
+      return data as Payment;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
+      queryClient.invalidateQueries({ queryKey: ['bank-transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['sale-payments-for-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['sale-payment-status'] });
+      toast({
+        title: "Details Updated",
+        description: "Payment description and reference details saved (amounts remain locked).",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: `Failed to update payment details: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+};

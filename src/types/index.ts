@@ -120,6 +120,8 @@ export interface CreateSalesOrderData {
   document_type?: 'order' | 'quote';
   advance_payment_method?: string;
   advance_bank_account_id?: string | null;
+  advance_transaction_reference?: string | null;
+  advance_description?: string | null;
   items: {
     item_id: string;
     item_name: string;

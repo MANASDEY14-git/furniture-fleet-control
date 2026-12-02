@@ -3,11 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
-import { Plus, Search, CreditCard, Trash2, Receipt, DollarSign, TrendingUp, TrendingDown, Eye, Calendar, Building2, Phone, MessageSquare } from 'lucide-react';
-import { usePayments, useDeletePayment } from '@/hooks/usePayments';
+import { Plus, Search, CreditCard, Trash2, Receipt, DollarSign, TrendingUp, TrendingDown, Eye, Calendar, Building2, Phone, MessageSquare, Pencil, Save } from 'lucide-react';
+import { usePayments, useDeletePayment, useUpdatePaymentMetadata } from '@/hooks/usePayments';
 import { useComputedSalePaymentStatus } from '@/hooks/useComputedSalePaymentStatus';
 import { useRecordPayment } from '@/hooks/useSalePaymentStatus';
 import { useSuppliers } from '@/hooks/useSuppliers';
@@ -45,6 +47,10 @@ export default function Payments({
   // Dialog / Drawer states
   const [isEntryFormOpen, setIsEntryFormOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<any>(null);
+  const [isEditingMetadata, setIsEditingMetadata] = useState(false);
+  const [editDescription, setEditDescription] = useState('');
+  const [editReference, setEditReference] = useState('');
+  const [editNotes, setEditNotes] = useState('');
   const [recordingPayment, setRecordingPayment] = useState<any>(null);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentDescription, setPaymentDescription] = useState('');
@@ -56,7 +62,29 @@ export default function Payments({
 
   // Mutation hooks
   const deletePayment = useDeletePayment();
+  const updatePaymentMetadata = useUpdatePaymentMetadata();
   const recordPayment = useRecordPayment();
+
+  useEffect(() => {
+    if (selectedPayment) {
+      setIsEditingMetadata(false);
+      setEditDescription(selectedPayment.description || '');
+      setEditReference(selectedPayment.transaction_reference || '');
+      setEditNotes(selectedPayment.notes || '');
+    }
+  }, [selectedPayment?.id]);
+
+  const handleSaveMetadata = async () => {
+    if (!selectedPayment) return;
+    const updated = await updatePaymentMetadata.mutateAsync({
+      id: selectedPayment.id,
+      description: editDescription,
+      transaction_reference: editReference,
+      notes: editNotes,
+    });
+    setSelectedPayment({ ...selectedPayment, ...updated });
+    setIsEditingMetadata(false);
+  };
 
   // Real-time updates subscription
   useEffect(() => {
@@ -716,10 +744,93 @@ export default function Payments({
                     <span className="text-blue-100">{getSupplierName(selectedPayment.supplier_id)}</span>
                   </div>
                 )}
-                {selectedPayment.description && (
-                  <div>
-                    <p className="text-blue-200 font-medium mb-1">Description:</p>
-                    <p className="text-blue-100 text-sm bg-slate-800/50 p-3 rounded-md">{selectedPayment.description}</p>
+                {selectedPayment.payment_method && (
+                  <div className="flex justify-between">
+                    <span className="text-blue-200 font-medium">Method:</span>
+                    <span className="text-blue-100 uppercase">{selectedPayment.payment_method.replace('_', ' ')}</span>
+                  </div>
+                )}
+                {!isEditingMetadata ? (
+                  <div className="space-y-3 pt-2 border-t border-blue-500/20">
+                    <div>
+                      <p className="text-blue-200 font-medium mb-1">Reference / UTR / Cheque No.:</p>
+                      <p className="text-blue-100 text-sm bg-slate-800/50 p-2.5 rounded-md font-mono">
+                        {selectedPayment.transaction_reference || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-blue-200 font-medium mb-1">Description:</p>
+                      <p className="text-blue-100 text-sm bg-slate-800/50 p-3 rounded-md">
+                        {selectedPayment.description || '—'}
+                      </p>
+                    </div>
+                    {selectedPayment.notes && (
+                      <div>
+                        <p className="text-blue-200 font-medium mb-1">Notes:</p>
+                        <p className="text-blue-100 text-sm bg-slate-800/50 p-3 rounded-md">{selectedPayment.notes}</p>
+                      </div>
+                    )}
+                    {!readOnly && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setIsEditingMetadata(true)}
+                        className="w-full gap-2"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Add / Edit Description &amp; Reference
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-2 border-t border-blue-500/20">
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Reference / UTR / Cheque No. (Optional)</Label>
+                      <Input
+                        value={editReference}
+                        onChange={(e) => setEditReference(e.target.value)}
+                        placeholder="UTR, UPI ref, Cheque #..."
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Description</Label>
+                      <Textarea
+                        value={editDescription}
+                        onChange={(e) => setEditDescription(e.target.value)}
+                        placeholder="Enter payment description..."
+                        rows={2}
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Notes (Optional)</Label>
+                      <Textarea
+                        value={editNotes}
+                        onChange={(e) => setEditNotes(e.target.value)}
+                        placeholder="Additional notes..."
+                        rows={2}
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setIsEditingMetadata(false)}
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleSaveMetadata}
+                        disabled={updatePaymentMetadata.isPending}
+                        className="flex-1 gap-1.5"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        {updatePaymentMetadata.isPending ? 'Saving...' : 'Save'}
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -743,12 +854,93 @@ export default function Payments({
                     {selectedPayment.supplier_id && (
                       <p className="text-blue-200"><strong>Supplier:</strong> {getSupplierName(selectedPayment.supplier_id)}</p>
                     )}
+                    {selectedPayment.payment_method && (
+                      <p className="text-blue-200"><strong>Method:</strong> <span className="uppercase">{selectedPayment.payment_method.replace('_', ' ')}</span></p>
+                    )}
                   </div>
                 </div>
-                {selectedPayment.description && (
-                  <div>
-                    <p className="text-blue-200"><strong>Description:</strong></p>
-                    <p className="text-blue-100 ml-2 bg-slate-800/50 p-3 rounded-md">{selectedPayment.description}</p>
+                {!isEditingMetadata ? (
+                  <div className="space-y-3 pt-2 border-t border-blue-500/20">
+                    <div>
+                      <p className="text-blue-200 text-sm"><strong>Reference / UTR / Cheque No.:</strong></p>
+                      <p className="text-blue-100 mt-1 bg-slate-800/50 p-2.5 rounded-md font-mono text-sm">
+                        {selectedPayment.transaction_reference || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-blue-200 text-sm"><strong>Description:</strong></p>
+                      <p className="text-blue-100 mt-1 bg-slate-800/50 p-3 rounded-md text-sm">
+                        {selectedPayment.description || '—'}
+                      </p>
+                    </div>
+                    {selectedPayment.notes && (
+                      <div>
+                        <p className="text-blue-200 text-sm"><strong>Notes:</strong></p>
+                        <p className="text-blue-100 mt-1 bg-slate-800/50 p-3 rounded-md text-sm">{selectedPayment.notes}</p>
+                      </div>
+                    )}
+                    {!readOnly && (
+                      <div className="flex justify-end pt-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setIsEditingMetadata(true)}
+                          className="gap-2"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Add / Edit Description &amp; Reference
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-2 border-t border-blue-500/20">
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Reference / UTR / Cheque No. (Optional)</Label>
+                      <Input
+                        value={editReference}
+                        onChange={(e) => setEditReference(e.target.value)}
+                        placeholder="UTR, UPI ref, Cheque #..."
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Description</Label>
+                      <Textarea
+                        value={editDescription}
+                        onChange={(e) => setEditDescription(e.target.value)}
+                        placeholder="Enter payment description..."
+                        rows={2}
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-blue-200 text-xs">Notes (Optional)</Label>
+                      <Textarea
+                        value={editNotes}
+                        onChange={(e) => setEditNotes(e.target.value)}
+                        placeholder="Additional notes..."
+                        rows={2}
+                        className="bg-slate-900 border-blue-500/40 text-blue-100"
+                      />
+                    </div>
+                    <div className="flex justify-end gap-2 pt-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setIsEditingMetadata(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleSaveMetadata}
+                        disabled={updatePaymentMetadata.isPending}
+                        className="gap-1.5"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        {updatePaymentMetadata.isPending ? 'Saving...' : 'Save Changes'}
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>

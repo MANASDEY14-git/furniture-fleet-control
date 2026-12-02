@@ -84,6 +84,8 @@ export default function EnhancedSalesOrderForm({
     description: '',
     advancePaymentMethod: 'cash' as 'cash' | 'upi' | 'bank_transfer' | 'cheque' | 'debit_card' | 'credit_card',
     advanceBankAccountId: '',
+    advanceTransactionReference: '',
+    advanceDescription: '',
     salespeople: ''
   });
   const [items, setItems] = useState<OrderItem[]>([{
@@ -309,6 +311,8 @@ export default function EnhancedSalesOrderForm({
         document_type: documentType,
         advance_payment_method: formData.advancePaymentMethod,
         advance_bank_account_id: formData.advanceBankAccountId || null,
+        advance_transaction_reference: formData.advanceTransactionReference?.trim() || null,
+        advance_description: formData.advanceDescription?.trim() || null,
         items: orderItems,
         customizations: allCustomizations.length > 0 ? allCustomizations : undefined
       });
@@ -335,6 +339,8 @@ export default function EnhancedSalesOrderForm({
       description: '',
       advancePaymentMethod: 'cash',
       advanceBankAccountId: '',
+      advanceTransactionReference: '',
+      advanceDescription: '',
       salespeople: ''
     });
     setItems([{
@@ -713,6 +719,26 @@ export default function EnhancedSalesOrderForm({
                           ) : null}
                         </div>
                       )}
+
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Reference / UTR / Cheque No. (Optional)</Label>
+                        <Input
+                          value={formData.advanceTransactionReference}
+                          onChange={(e) => setFormData({ ...formData, advanceTransactionReference: e.target.value })}
+                          className="h-12 text-base"
+                          placeholder={formData.advancePaymentMethod === 'cash' ? 'Receipt / voucher ref (optional)' : 'UTR, UPI ref, Cheque # (optional)'}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Payment Description (Optional)</Label>
+                        <Input
+                          value={formData.advanceDescription}
+                          onChange={(e) => setFormData({ ...formData, advanceDescription: e.target.value })}
+                          className="h-12 text-base"
+                          placeholder="Add note now or later from Payments..."
+                        />
+                      </div>
                     </>
                   )}
 
@@ -1113,6 +1139,26 @@ export default function EnhancedSalesOrderForm({
                           ) : null}
                         </div>
                       )}
+
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Reference / UTR / Cheque No. (Optional)</Label>
+                        <Input
+                          value={formData.advanceTransactionReference}
+                          onChange={(e) => setFormData({ ...formData, advanceTransactionReference: e.target.value })}
+                          className="h-12 text-base"
+                          placeholder={formData.advancePaymentMethod === 'cash' ? 'Receipt / voucher ref (optional)' : 'UTR, UPI ref, Cheque # (optional)'}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Payment Description (Optional)</Label>
+                        <Input
+                          value={formData.advanceDescription}
+                          onChange={(e) => setFormData({ ...formData, advanceDescription: e.target.value })}
+                          className="h-12 text-base"
+                          placeholder="Add note now or later from Payments..."
+                        />
+                      </div>
                     </>
                   )}
                   
