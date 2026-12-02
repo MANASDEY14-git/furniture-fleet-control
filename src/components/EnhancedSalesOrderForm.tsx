@@ -239,7 +239,7 @@ export default function EnhancedSalesOrderForm({
       alert('Please add at least one valid item');
       return;
     }
-    if (!formData.orderNumber.trim()) {
+    if (documentType !== 'quote' && !formData.orderNumber.trim()) {
       alert('Please enter an order number');
       return;
     }
@@ -261,7 +261,7 @@ export default function EnhancedSalesOrderForm({
       );
 
       await createSalesOrder.mutateAsync({
-        order_number: formData.orderNumber,
+        order_number: documentType === 'quote' ? '' : formData.orderNumber,
         store_id: formData.storeId,
         supplier_id: supplierId,
         delivery_status: formData.deliveryStatus,
@@ -402,11 +402,22 @@ export default function EnhancedSalesOrderForm({
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <div className="space-y-2">
-                      <Label htmlFor="orderNumber" className="text-sm font-medium">Order Number *</Label>
-                      <Input id="orderNumber" value={formData.orderNumber} onChange={e => setFormData({
-                      ...formData,
-                      orderNumber: e.target.value
-                    })} required className="h-12 text-base" placeholder="Enter order number" />
+                      <Label htmlFor="orderNumber" className="text-sm font-medium">
+                        {documentType === 'quote' ? 'Quote Number' : 'Order Number *'}
+                      </Label>
+                      {documentType === 'quote' ? (
+                        <div className="h-12 px-3 rounded-md border border-dashed border-input bg-muted/40 flex items-center justify-between">
+                          <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                            Auto (QT-XXXX)
+                          </span>
+                          <span className="text-xs text-muted-foreground">Assigned on save</span>
+                        </div>
+                      ) : (
+                        <Input id="orderNumber" value={formData.orderNumber} onChange={e => setFormData({
+                          ...formData,
+                          orderNumber: e.target.value
+                        })} required className="h-12 text-base" placeholder="Enter order number" />
+                      )}
                     </div>
 
                     <div className="space-y-2">
@@ -756,11 +767,22 @@ export default function EnhancedSalesOrderForm({
               {/* Basic Order Info */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="orderNumber">Order Number *</Label>
-                  <Input id="orderNumber" value={formData.orderNumber} onChange={e => setFormData({
-                  ...formData,
-                  orderNumber: e.target.value
-                })} required placeholder="Enter order number" />
+                  <Label htmlFor="orderNumber">
+                    {documentType === 'quote' ? 'Quote Number' : 'Order Number *'}
+                  </Label>
+                  {documentType === 'quote' ? (
+                    <div className="h-10 px-3 rounded-md border border-dashed border-input bg-muted/40 flex items-center justify-between">
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                        Auto (QT-XXXX)
+                      </span>
+                      <span className="text-xs text-muted-foreground">Assigned on save</span>
+                    </div>
+                  ) : (
+                    <Input id="orderNumber" value={formData.orderNumber} onChange={e => setFormData({
+                      ...formData,
+                      orderNumber: e.target.value
+                    })} required placeholder="Enter order number" />
+                  )}
                 </div>
 
                 <div className="space-y-2">

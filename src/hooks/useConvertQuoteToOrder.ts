@@ -2,13 +2,21 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+export interface ConvertQuotePayload {
+  orderId: string;
+  newOrderNumber?: string;
+}
+
 export const useConvertQuoteToOrder = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (orderId: string) => {
+    mutationFn: async (input: string | ConvertQuotePayload) => {
+      const orderId = typeof input === 'string' ? input : input.orderId;
+      const newOrderNumber = typeof input === 'string' ? undefined : input.newOrderNumber;
       const { error } = await supabase.rpc('convert_quote_to_order', {
         _order_id: orderId,
+        _new_order_number: newOrderNumber?.trim() || null,
       });
       if (error) throw error;
     },

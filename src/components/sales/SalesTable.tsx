@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { MobileConfirmationDialog } from '@/components/ui/mobile-confirmation-dialog';
 import StatusBadge from '@/components/StatusBadge';
@@ -73,7 +75,7 @@ function MobileOrderCard({
   setRecordingPayment: (order: any) => void;
   canAccessPII: boolean;
   documentType: 'order' | 'quote';
-  onConvertQuote?: (orderId: string) => void;
+  onConvertQuote?: (order: any) => void;
   isConverting?: boolean;
   isHighlighted?: boolean;
   onUpdateQuoteStatus?: (orderId: string, status: string) => void;
@@ -223,23 +225,15 @@ function MobileOrderCard({
                     {order.quote_status === 'accepted' && (
                       <>
                         <p className="text-xs text-muted-foreground">Quote accepted. Convert it to confirm the order and start processing.</p>
-                        <MobileConfirmationDialog
-                          trigger={
-                            <Button
-                              size="lg"
-                              className="w-full bg-primary text-primary-foreground font-bold hover:shadow-md active:scale-95 transition-all"
-                              disabled={isConverting || readOnly}
-                            >
-                              <ArrowRightLeft className="w-4 h-4 mr-2" />
-                              {isConverting ? 'Converting...' : 'Convert to Order'}
-                            </Button>
-                          }
-                          title="Convert to Order"
-                          description={`Convert quote ${order.order_number} into a confirmed sales order? All items, pricing, and customer details will be preserved.`}
-                          confirmText="Convert to Order"
-                          cancelText="Cancel"
-                          onConfirm={() => onConvertQuote(order.sale_id)}
-                        />
+                        <Button
+                          size="lg"
+                          className="w-full bg-primary text-primary-foreground font-bold hover:shadow-md active:scale-95 transition-all"
+                          disabled={isConverting || readOnly}
+                          onClick={() => onConvertQuote(order)}
+                        >
+                          <ArrowRightLeft className="w-4 h-4 mr-2" />
+                          {isConverting ? 'Converting...' : 'Convert to Order'}
+                        </Button>
                       </>
                     )}
 
@@ -307,6 +301,8 @@ export default function SalesTable({
 }: SalesTableProps) {
   const isMobile = useIsMobile();
   const [cancellingOrder, setCancellingOrder] = useState<any>(null);
+  const [convertingQuote, setConvertingQuote] = useState<any>(null);
+  const [convertOrderNumber, setConvertOrderNumber] = useState('');
   const [highlightedOrderId, setHighlightedOrderId] = useState<string | null>(null);
   const { readOnly } = useYearGuard();
   const cancelOrderMutation = useCancelSalesOrder();
@@ -333,17 +329,62 @@ export default function SalesTable({
     }
   };
 
-  const handleConvert = useCallback((orderId: string) => {
-    convertQuoteMutation.mutate(orderId, {
-      onSuccess: () => {
-        setHighlightedOrderId(orderId);
-        setTimeout(() => {
-          setHighlightedOrderId(null);
-          onConvertSuccess?.();
-        }, 1500);
+  const openConvertDialog = useCallback((order: any) => {
+    setConvertOrderNumber('');
+    setConvertingQuote(order);
+  }, []);
+
+  const handleConvertConfirm = useCallback(() => {
+    if (!convertingQuote) return;
+    const orderId = convertingQuote.sale_id;
+    convertQuoteMutation.mutate(
+      { orderId, newOrderNumber: convertOrderNumber.trim() || undefined },
+      {
+        onSuccess: () => {
+          setConvertingQuote(null);
+          setConvertOrderNumber('');
+          setHighlightedOrderId(orderId);
+          setTimeout(() => {
+            setHighlightedOrderId(null);
+            onConvertSuccess?.();
+          }, 1500);
+        },
       }
-    });
-  }, [convertQuoteMutation, onConvertSuccess]);
+    );
+  }, [convertingQuote, convertOrderNumber, convertQuoteMutation, onConvertSuccess]);
+
+  const convertDialog = (
+    <AlertDialog open={!!convertingQuote} onOpenChange={(open) => {
+      if (!open) {
+        setConvertingQuote(null);
+        setConvertOrderNumber('');
+      }
+    }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Convert Quote to Order</AlertDialogTitle>
+          <AlertDialogDescription>
+            Convert quote <span className="font-semibold text-foreground">{convertingQuote?.order_number}</span> into a confirmed sales order. The original quote number will be preserved on the record.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="space-y-2 py-2">
+          <Label htmlFor="convertOrderNumber">Counter Bill Book / Order Number (Optional)</Label>
+          <Input
+            id="convertOrderNumber"
+            value={convertOrderNumber}
+            onChange={(e) => setConvertOrderNumber(e.target.value)}
+            placeholder="e.g., 34-B/1433 (leave blank to keep quote number)"
+          />
+        </div>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleConvertConfirm} disabled={convertQuoteMutation.isPending}>
+            {convertQuoteMutation.isPending ? 'Converting...' : 'Convert to Order'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 
   if (isMobile) {
     return (
@@ -371,7 +412,7 @@ export default function SalesTable({
                 setRecordingPayment={setRecordingPayment}
                 canAccessPII={canAccessPII}
                 documentType={documentType}
-                onConvertQuote={handleConvert}
+                onConvertQuote={openConvertDialog}
                 isConverting={convertQuoteMutation.isPending}
                 isHighlighted={highlightedOrderId === order.sale_id}
                 onUpdateQuoteStatus={(id, status) => updateQuoteStatusMutation.mutate({ orderId: id, quoteStatus: status as any })}
@@ -380,6 +421,7 @@ export default function SalesTable({
             ))}
           </div>
         )}
+        {convertDialog}
       </div>
     );
   }
@@ -504,32 +546,15 @@ export default function SalesTable({
 
                           {/* Convert — only if accepted */}
                           {order.quote_status === 'accepted' && (
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button
-                                  size="sm"
-                                  className="bg-primary text-primary-foreground font-bold px-4 py-2 hover:shadow-md active:scale-95 transition-all"
-                                  disabled={convertQuoteMutation.isPending || readOnly}
-                                >
-                                  <ArrowRightLeft className="w-4 h-4 mr-1.5" />
-                                  {convertQuoteMutation.isPending ? 'Converting...' : 'Convert to Order'}
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>Convert to Order</AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    Convert quote <span className="font-semibold text-foreground">{order.order_number}</span> into a confirmed sales order? All items, pricing, and customer details will be preserved.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleConvert(order.sale_id)}>
-                                    Convert to Order
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
+                            <Button
+                              size="sm"
+                              className="bg-primary text-primary-foreground font-bold px-4 py-2 hover:shadow-md active:scale-95 transition-all"
+                              disabled={convertQuoteMutation.isPending || readOnly}
+                              onClick={() => openConvertDialog(order)}
+                            >
+                              <ArrowRightLeft className="w-4 h-4 mr-1.5" />
+                              {convertQuoteMutation.isPending ? 'Converting...' : 'Convert to Order'}
+                            </Button>
                           )}
                         </>
                       )}
@@ -593,6 +618,7 @@ export default function SalesTable({
         itemCount={cancellingOrder?.sales_order_items?.filter((item: any) => !item.is_removed)?.reduce((sum: number, item: any) => sum + (item.quantity || 1), 0) || 0}
         collectedAmount={Number(cancellingOrder?.total_paid || 0)}
       />
+      {convertDialog}
     </Card>
   );
 }
