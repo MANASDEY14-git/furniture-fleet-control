@@ -234,8 +234,29 @@ export const walkthroughSections: WalkthroughSection[] = [
       'Check the customer’s delivery state: if goods are shipped outside West Bengal, the system automatically triggers IGST instead of CGST/SGST based on statutory Place of Supply rules.',
   },
   {
-    id: 'delivery',
+    id: 'financial-statements',
     chapter: 10,
+    title: 'Financial Statements — Schedule III P&L, Balance Sheet & BRS',
+    subtitle: 'Indian Companies Act Schedule III statutory statements, aging analysis, and bank reconciliation',
+    want: 'Ram and his chartered accountant need statutory Schedule III financial statements, individual ledger extracts, customer/supplier aging, and bank reconciliation without exporting to external software.',
+    steps: [
+      'In Finance Hub → Statutory Statements (P&L & BS), review the Schedule III Statement of Profit and Loss (Part II) with Gross Profit, COGS, Operating Expenses, and Net Profit.',
+      'Switch to the Balance Sheet tab (Part I) to inspect Shareholders Funds, Current/Non-Current Liabilities, Fixed Assets, and Current Assets. The real-time badge validates Luca Pacioli equality (Assets = Liabilities + Equity with ₹0.00 variance).',
+      'Use the Aging Analysis (AP/AR) tab to inspect Sundry Debtors (customer receivables) and Sundry Creditors (supplier payables) categorized into 0–30, 31–60, 61–90, and >90 day risk buckets.',
+      'Go to the Bank Reconciliation tab to compare General Ledger book balances with bank statements, tracking unreconciled deposits and withdrawals with 1-click clearance.',
+      'Open the Ledger Account View tab or click "+ Record Voucher" to open the Tally ERP Voucher Entry modal with F4 (Contra), F5 (Payment), F6 (Receipt), F7 (Journal), Alt+F5 (Debit Note), and Alt+F6 (Credit Note) hotkey shortcuts.',
+    ],
+    behind: [
+      'Schedule III Automation: Financial statements dynamically compute revenue recognition, direct fabrication costs, and overheads straight from immutable General Ledger journal lines.',
+      'Dynamic Retained Earnings: Current period net profit is automatically rolled into Balance Sheet equity in real time.',
+      'FIFO Debt Aging: Customer and supplier outstanding balances are aged against invoice issue dates, surfacing overdue collection risks before bad debts occur.',
+    ],
+    gotcha:
+      'Always reconcile uncleared cheques and UPI deposits in the Bank Reconciliation tab so your book balance matches your physical bank account statement.',
+  },
+  {
+    id: 'delivery',
+    chapter: 11,
     title: 'Delivery day — Delivery Calendar',
     subtitle: 'Loading the truck without a WhatsApp scroll',
     want: 'Ram wants to see everything promised this week and close it off as it goes out.',
@@ -254,7 +275,7 @@ export const walkthroughSections: WalkthroughSection[] = [
   },
   {
     id: 'intelligence',
-    chapter: 11,
+    chapter: 12,
     title: 'Ram asks questions — Intelligence & AI',
     subtitle: 'Who sells, what sits, and what to do about it',
     want: 'Ram wants answers, not more tables: who is performing, what is dead stock, what should he reorder.',
@@ -274,7 +295,7 @@ export const walkthroughSections: WalkthroughSection[] = [
   },
   {
     id: 'command-center',
-    chapter: 12,
+    chapter: 13,
     title: 'Watching the shop — Command Center',
     subtitle: 'One inbox for operational risk',
     want: 'Ram wants problems to come to him instead of being discovered next month.',
@@ -293,7 +314,7 @@ export const walkthroughSections: WalkthroughSection[] = [
   },
   {
     id: 'settings',
-    chapter: 13,
+    chapter: 14,
     title: 'Housekeeping — Settings, Audit Trail & Year-End',
     subtitle: 'Masters, users, statutory audit log, and year-end close',
     want: 'Once a month Ram tidies up the system, inspects the statutory audit trail, and looks at the bigger picture.',

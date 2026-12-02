@@ -14,6 +14,8 @@ import {
   useJournalEntries, 
   usePostJournalEntry 
 } from '@/hooks/useGeneralLedger';
+import { AccountingVoucherDialog } from '@/components/finance/AccountingVoucherDialog';
+import { LedgerStatementView } from '@/components/finance/LedgerStatementView';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
@@ -24,7 +26,7 @@ const formatCurrency = (amount: number) => {
 };
 
 export default function GeneralLedger() {
-  const [activeTab, setActiveTab] = useState<'trial-balance' | 'day-book' | 'chart-of-accounts'>('trial-balance');
+  const [activeTab, setActiveTab] = useState<'trial-balance' | 'day-book' | 'chart-of-accounts' | 'ledger-statement'>('trial-balance');
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [voucherFilter, setVoucherFilter] = useState<string>('all');
@@ -172,162 +174,18 @@ export default function GeneralLedger() {
             Refresh
           </Button>
 
-          <Dialog open={isNewVoucherOpen} onOpenChange={setIsNewVoucherOpen}>
-            <DialogTrigger asChild>
-              <Button className="cyber-button text-white font-semibold">
-                <Plus className="w-4 h-4 mr-2" />
-                New Journal Voucher
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="futuristic-card max-w-3xl">
-              <DialogHeader>
-                <DialogTitle className="text-xl text-cyan-300 font-bold flex items-center gap-2">
-                  <ArrowRightLeft className="w-5 h-5" />
-                  Post Double-Entry Journal Voucher
-                </DialogTitle>
-              </DialogHeader>
+          <Button
+            onClick={() => setIsNewVoucherOpen(true)}
+            className="cyber-button text-white font-semibold"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            New Voucher (F4-F7)
+          </Button>
 
-              <div className="space-y-4 py-3">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="text-xs text-blue-200 block mb-1">Voucher Type</label>
-                    <Select value={voucherType} onValueChange={(val: any) => setVoucherType(val)}>
-                      <SelectTrigger className="bg-slate-900 border-blue-500/40 text-blue-100">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-900 border-blue-500/40">
-                        <SelectItem value="journal">Journal (F7) - Adjustment</SelectItem>
-                        <SelectItem value="contra">Contra (F4) - Cash/Bank</SelectItem>
-                        <SelectItem value="payment">Payment (F5) - Disbursement</SelectItem>
-                        <SelectItem value="receipt">Receipt (F6) - Collection</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <label className="text-xs text-blue-200 block mb-1">Entry Date</label>
-                    <Input
-                      type="date"
-                      value={entryDate}
-                      onChange={(e) => setEntryDate(e.target.value)}
-                      className="bg-slate-900 border-blue-500/40 text-blue-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-xs text-blue-200 block mb-1">Narration / Memo</label>
-                    <Input
-                      placeholder="e.g. Cash transfer to showroom drawer"
-                      value={narration}
-                      onChange={(e) => setNarration(e.target.value)}
-                      className="bg-slate-900 border-blue-500/40 text-blue-100"
-                    />
-                  </div>
-                </div>
-
-                {/* Line Items Table */}
-                <div className="border border-blue-500/30 rounded-lg overflow-hidden bg-slate-900/60 p-2">
-                  <div className="flex items-center justify-between mb-2 px-1">
-                    <span className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">Double-Entry Lines</span>
-                    <Button size="sm" variant="ghost" onClick={handleAddLine} className="text-cyan-400 text-xs h-7">
-                      <Plus className="w-3 h-3 mr-1" /> Add Account Line
-                    </Button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {lines.map((line, idx) => (
-                      <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-slate-800/40 p-2 rounded">
-                        <div className="col-span-5">
-                          <Select
-                            value={line.account_id}
-                            onValueChange={(val) => handleLineChange(idx, 'account_id', val)}
-                          >
-                            <SelectTrigger className="bg-slate-900/80 border-blue-500/30 text-xs h-8 text-blue-100">
-                              <SelectValue placeholder="Select Ledger Account..." />
-                            </SelectTrigger>
-                            <SelectContent className="bg-slate-900 border-blue-500/40 max-h-60">
-                              {coa.filter(a => !a.is_group).map(account => (
-                                <SelectItem key={account.id} value={account.id} className="text-xs">
-                                  <span className="font-mono text-cyan-400 mr-2">{account.code}</span>
-                                  {account.name} ({account.account_type.toUpperCase()})
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div className="col-span-3">
-                          <Input
-                            type="number"
-                            placeholder="Debit (₹)"
-                            value={line.debit_amount}
-                            onChange={(e) => handleLineChange(idx, 'debit_amount', e.target.value)}
-                            className="bg-slate-900/80 border-blue-500/30 text-xs h-8 text-right text-green-400 font-semibold"
-                          />
-                        </div>
-
-                        <div className="col-span-3">
-                          <Input
-                            type="number"
-                            placeholder="Credit (₹)"
-                            value={line.credit_amount}
-                            onChange={(e) => handleLineChange(idx, 'credit_amount', e.target.value)}
-                            className="bg-slate-900/80 border-blue-500/30 text-xs h-8 text-right text-red-400 font-semibold"
-                          />
-                        </div>
-
-                        <div className="col-span-1 text-center">
-                          {lines.length > 2 && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleRemoveLine(idx)}
-                              className="text-red-400 hover:text-red-300 h-7 w-7 p-0"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Real-time Balancing Footer */}
-                  <div className="mt-3 pt-3 border-t border-blue-500/30 flex justify-between items-center text-xs px-2">
-                    <div className="flex items-center gap-4">
-                      <span>Total Debit: <strong className="text-green-400">{formatCurrency(voucherBalance.totalDr)}</strong></span>
-                      <span>Total Credit: <strong className="text-red-400">{formatCurrency(voucherBalance.totalCr)}</strong></span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {voucherBalance.isValid ? (
-                        <Badge className="bg-green-500/20 text-green-300 border-green-500/40">
-                          <CheckCircle2 className="w-3 h-3 mr-1" /> Balanced (₹0.00 diff)
-                        </Badge>
-                      ) : (
-                        <Badge variant="destructive" className="bg-red-500/20 text-red-300 border-red-500/40">
-                          <AlertTriangle className="w-3 h-3 mr-1" /> Difference: {formatCurrency(voucherBalance.diff)}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <Button variant="ghost" onClick={() => setIsNewVoucherOpen(false)} className="text-blue-300">
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handlePostVoucher}
-                    disabled={!voucherBalance.isValid || postJournalEntry.isPending}
-                    className="cyber-button text-white font-semibold"
-                  >
-                    {postJournalEntry.isPending ? 'Posting...' : 'Post Balanced Voucher'}
-                  </Button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <AccountingVoucherDialog
+            isOpen={isNewVoucherOpen}
+            onClose={() => setIsNewVoucherOpen(false)}
+          />
         </div>
       </div>
 
@@ -394,6 +252,10 @@ export default function GeneralLedger() {
           <TabsTrigger value="chart-of-accounts" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
             <Layers className="w-4 h-4 mr-2" />
             Chart of Accounts Tree
+          </TabsTrigger>
+          <TabsTrigger value="ledger-statement" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
+            <BookOpen className="w-4 h-4 mr-2" />
+            Ledger Account Statement
           </TabsTrigger>
         </TabsList>
 
@@ -600,6 +462,11 @@ export default function GeneralLedger() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Tab 4: Ledger Account Statement */}
+        <TabsContent value="ledger-statement" className="pt-2">
+          <LedgerStatementView />
         </TabsContent>
       </Tabs>
     </div>

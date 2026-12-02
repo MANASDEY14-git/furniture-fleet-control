@@ -1,13 +1,19 @@
 import React from 'react';
 import { HubPage, TabOption } from '@/components/layout/HubPage';
 
-const Payments = React.lazy(() => import('../Payments'));
-const BankBook = React.lazy(() => import('../BankBook'));
+const FinancialStatements = React.lazy(() => import('../FinancialStatements'));
 const GeneralLedger = React.lazy(() => import('../GeneralLedger'));
 const GSTCompliance = React.lazy(() => import('../GSTCompliance'));
+const Payments = React.lazy(() => import('../Payments'));
+const BankBook = React.lazy(() => import('../BankBook'));
 const Reports = React.lazy(() => import('../Reports'));
 
 const tabs: TabOption[] = [
+  {
+    id: 'financial-statements',
+    label: 'Statutory Statements (P&L & BS)',
+    component: FinancialStatements,
+  },
   {
     id: 'general-ledger',
     label: 'Double-Entry GL & Day Book',
@@ -39,9 +45,9 @@ export default function FinanceHub() {
   return (
     <HubPage
       title="Finance Hub"
-      description="Vendor payments, business expenses, cash flow, bank ledgers, and reports"
+      description="Statutory Schedule III statements, general ledger, GST returns, payments, bank reconciliation, and cash flow"
       tabs={tabs}
-      defaultTab="payments"
+      defaultTab="financial-statements"
     />
   );
 }

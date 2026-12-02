@@ -71,6 +71,145 @@ export interface PostJournalEntryParams {
   }[];
 }
 
+export interface LedgerStatementEntry {
+  entry_id: string;
+  entry_number: string;
+  entry_date: string;
+  voucher_type: string;
+  narration: string;
+  debit_amount: number;
+  credit_amount: number;
+  running_balance: number;
+  reference_type?: string;
+  reference_id?: string;
+}
+
+export interface LedgerStatementResponse {
+  account: {
+    id: string;
+    code: string;
+    name: string;
+    account_type: string;
+    classification: string;
+    normal_balance: string;
+  };
+  from_date: string;
+  to_date: string;
+  opening_balance: number;
+  total_debit: number;
+  total_credit: number;
+  closing_balance: number;
+  entries: LedgerStatementEntry[];
+}
+
+export interface ScheduleIIIPnLResponse {
+  from_date: string;
+  to_date: string;
+  revenue: {
+    total: number;
+    accounts: Array<{ id: string; code: string; name: string; classification: string; amount: number }>;
+  };
+  cogs: {
+    total: number;
+    accounts: Array<{ id: string; code: string; name: string; classification: string; amount: number }>;
+  };
+  gross_profit: number;
+  gross_margin_pct: number;
+  operating_expenses: {
+    total: number;
+    accounts: Array<{ id: string; code: string; name: string; classification: string; amount: number }>;
+  };
+  ebitda: number;
+  net_profit: number;
+  net_margin_pct: number;
+}
+
+export interface ScheduleIIIBalanceSheetResponse {
+  as_of_date: string;
+  equity_and_liabilities: {
+    shareholders_funds: {
+      capital_accounts: Array<{ id: string; code: string; name: string; balance: number }>;
+      capital_total: number;
+      retained_earnings: number;
+      current_period_pnl: number;
+      total: number;
+    };
+    non_current_liabilities: {
+      accounts: Array<{ id: string; code: string; name: string; balance: number }>;
+      total: number;
+    };
+    current_liabilities: {
+      accounts: Array<{ id: string; code: string; name: string; classification: string; balance: number }>;
+      total: number;
+    };
+    total: number;
+  };
+  assets: {
+    non_current_assets: {
+      fixed_assets: Array<{ id: string; code: string; name: string; balance: number }>;
+      total: number;
+    };
+    current_assets: {
+      accounts: Array<{ id: string; code: string; name: string; classification: string; balance: number }>;
+      total: number;
+    };
+    total: number;
+  };
+  is_balanced: boolean;
+  variance: number;
+}
+
+export interface AgingEntity {
+  entity_id: string;
+  entity_name: string;
+  phone: string;
+  total_balance: number;
+  bucket_0_30: number;
+  bucket_31_60: number;
+  bucket_61_90: number;
+  bucket_90_plus: number;
+  invoices_count: number;
+}
+
+export interface AgingAnalysisResponse {
+  type: 'receivables' | 'payables';
+  as_of_date: string;
+  summary: {
+    total_outstanding: number;
+    bucket_0_30: number;
+    bucket_31_60: number;
+    bucket_61_90: number;
+    bucket_90_plus: number;
+  };
+  entities: AgingEntity[];
+}
+
+export interface BankReconciliationResponse {
+  bank_account: {
+    id: string;
+    account_name: string;
+    account_number: string;
+    bank_name: string;
+  };
+  as_of_date: string;
+  book_balance: number;
+  unreconciled_withdrawals: number;
+  unreconciled_deposits: number;
+  estimated_statement_balance: number;
+  transactions: Array<{
+    id: string;
+    date: string;
+    type: string;
+    amount: number;
+    payment_method: string;
+    transaction_reference: string | null;
+    cheque_number: string | null;
+    description: string | null;
+    cleared_at: string | null;
+    is_reconciled: boolean;
+  }>;
+}
+
 export const useChartOfAccounts = () => {
   return useQuery({
     queryKey: ['chart-of-accounts'],
@@ -155,14 +294,151 @@ export const usePostJournalEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['journal-entries'] });
       queryClient.invalidateQueries({ queryKey: ['trial-balance'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger-statement'] });
+      queryClient.invalidateQueries({ queryKey: ['schedule-iii-pnl'] });
+      queryClient.invalidateQueries({ queryKey: ['schedule-iii-bs'] });
       toast({
         title: "Voucher Posted",
         description: "Double-entry journal voucher balanced and posted successfully.",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast({
         title: "Posting Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+};
+
+export const useLedgerStatement = (
+  accountId: string | null,
+  fromDate: string,
+  toDate: string,
+  storeId?: string
+) => {
+  return useQuery({
+    queryKey: ['ledger-statement', accountId, fromDate, toDate, storeId],
+    queryFn: async () => {
+      if (!accountId) return null;
+      const { data, error } = await (supabase as any).rpc('get_ledger_account_statement', {
+        p_account_id: accountId,
+        p_from_date: fromDate,
+        p_to_date: toDate,
+        p_store_id: storeId || null,
+      });
+
+      if (error) throw error;
+      return data as LedgerStatementResponse;
+    },
+    enabled: !!accountId,
+  });
+};
+
+export const useScheduleIIIPnL = (
+  fromDate: string,
+  toDate: string,
+  storeId?: string
+) => {
+  return useQuery({
+    queryKey: ['schedule-iii-pnl', fromDate, toDate, storeId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('get_schedule_iii_profit_and_loss', {
+        p_from_date: fromDate,
+        p_to_date: toDate,
+        p_store_id: storeId || null,
+      });
+
+      if (error) throw error;
+      return data as ScheduleIIIPnLResponse;
+    },
+  });
+};
+
+export const useScheduleIIIBalanceSheet = (
+  asOfDate: string,
+  storeId?: string
+) => {
+  return useQuery({
+    queryKey: ['schedule-iii-bs', asOfDate, storeId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('get_schedule_iii_balance_sheet', {
+        p_as_of_date: asOfDate,
+        p_store_id: storeId || null,
+      });
+
+      if (error) throw error;
+      return data as ScheduleIIIBalanceSheetResponse;
+    },
+  });
+};
+
+export const useAgingAnalysis = (
+  type: 'receivables' | 'payables',
+  asOfDate: string,
+  storeId?: string
+) => {
+  return useQuery({
+    queryKey: ['aging-analysis', type, asOfDate, storeId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('get_aging_analysis', {
+        p_type: type,
+        p_as_of_date: asOfDate,
+        p_store_id: storeId || null,
+      });
+
+      if (error) throw error;
+      return data as AgingAnalysisResponse;
+    },
+  });
+};
+
+export const useBankReconciliationStatement = (
+  bankAccountId: string | null,
+  asOfDate: string
+) => {
+  return useQuery({
+    queryKey: ['bank-reconciliation', bankAccountId, asOfDate],
+    queryFn: async () => {
+      if (!bankAccountId) return null;
+      const { data, error } = await (supabase as any).rpc('get_bank_reconciliation_statement', {
+        p_bank_account_id: bankAccountId,
+        p_as_of_date: asOfDate,
+      });
+
+      if (error) throw error;
+      return data as BankReconciliationResponse;
+    },
+    enabled: !!bankAccountId,
+  });
+};
+
+export const useReconcileBankTransaction = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ paymentId, clearedAt }: { paymentId: string; clearedAt?: string }) => {
+      const { data, error } = await (supabase as any).rpc('reconcile_bank_transaction', {
+        p_payment_id: paymentId,
+        p_cleared_at: clearedAt || new Date().toISOString(),
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bank-reconciliation'] });
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
+      toast({
+        title: "Reconciled",
+        description: "Bank transaction cleared status updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Reconciliation Error",
         description: error.message,
         variant: "destructive",
       });
