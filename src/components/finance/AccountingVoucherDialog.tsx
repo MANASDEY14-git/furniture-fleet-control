@@ -207,7 +207,7 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
                 <span>Accounting Voucher Entry</span>
               </DialogTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Standard double-entry booking with strict Luca Pacioli balance enforcement ($\sum \text{Dr} = \sum \text{Cr}$).
+                Standard double-entry booking requires total debits to equal total credits (Dr = Cr).
               </p>
             </div>
             <Badge className={`${VOUCHER_CONFIG[voucherType].color} text-white font-mono px-3 py-1 text-sm`}>
