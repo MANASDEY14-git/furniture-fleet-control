@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Package, ClipboardEdit } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import StockAdjustmentDialog from '@/components/StockAdjustmentDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePaginatedItems } from '@/hooks/usePaginatedItems';
 import { useInfiniteItems } from '@/hooks/useInfiniteItems';
-import { useDeleteItem } from '@/hooks/useItems';
+import { useDeleteItem, useItems } from '@/hooks/useItems';
 import { useStoreContext } from '@/contexts/StoreContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSuppliers } from '@/hooks/useSuppliers';
@@ -42,9 +43,11 @@ export default function Inventory({
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedSupplier, setSelectedSupplier] = useState('all');
+  const [selectedBrand, setSelectedBrand] = useState('all');
   const [showLowStock, setShowLowStock] = useState(false);
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [showAddItem, setShowAddItem] = useState(false);
+  const { data: allStoreItems = [] } = useItems(activeStoreId);
 
   // Use different hooks for mobile vs desktop
   const desktopQuery = usePaginatedItems({
@@ -107,7 +110,22 @@ export default function Inventory({
     setSelectedItems([]);
   };
 
-  const lowStockItems = items.filter(item => item.quantity_available < 5);
+  const brands = useMemo(() => {
+    const source = allStoreItems.length > 0 ? allStoreItems : items;
+    const brandSet = new Set<string>();
+    source.forEach((item) => {
+      const brand = item.brand?.trim();
+      if (brand) brandSet.add(brand);
+    });
+    return Array.from(brandSet).sort((a, b) => a.localeCompare(b));
+  }, [allStoreItems, items]);
+
+  const filteredItems = useMemo(() => {
+    if (selectedBrand === 'all') return items;
+    return items.filter((item) => item.brand?.trim() === selectedBrand);
+  }, [items, selectedBrand]);
+
+  const lowStockItems = filteredItems.filter(item => item.quantity_available < 5);
 
   if (!session) {
     return (
@@ -139,11 +157,14 @@ export default function Inventory({
                   onCategoryChange={setSelectedCategory}
                   selectedSupplier={selectedSupplier}
                   onSupplierChange={setSelectedSupplier}
+                  selectedBrand={selectedBrand}
+                  onBrandChange={setSelectedBrand}
                   showLowStock={showLowStock}
                   onShowLowStockChange={setShowLowStock}
                   stores={accessibleStores}
                   categories={categories}
                   suppliers={suppliers}
+                  brands={brands}
                   selectedItems={selectedItems}
                   onClearSelection={handleClearSelection}
                   hideTitle={hideHeader}
@@ -167,9 +188,11 @@ export default function Inventory({
                     onLoadMore={mobileQuery.loadMore}
                   >
                     <div className="space-y-3">
-                      {items.map((item) => {
+                      {filteredItems.map((item) => {
                         const storeName = accessibleStores.find(store => store.id === item.store_id)?.name || 'Unknown Store';
-                        const categoryName = categories.find(cat => cat.id === item.category_id)?.name || 'Unknown Category';
+                        const baseCategoryName = categories.find(cat => cat.id === item.category_id)?.name || 'Unknown Category';
+                        const brandName = item.brand?.trim();
+                        const categoryName = brandName ? `${baseCategoryName} • ${brandName}` : baseCategoryName;
                         const isSelected = selectedItems.includes(item.id);
 
                         return (
@@ -203,18 +226,21 @@ export default function Inventory({
                   onCategoryChange={setSelectedCategory}
                   selectedSupplier={selectedSupplier}
                   onSupplierChange={setSelectedSupplier}
+                  selectedBrand={selectedBrand}
+                  onBrandChange={setSelectedBrand}
                   showLowStock={showLowStock}
                   onShowLowStockChange={setShowLowStock}
                   stores={accessibleStores}
                   categories={categories}
                   suppliers={suppliers}
+                  brands={brands}
                   selectedItems={selectedItems}
                   onClearSelection={handleClearSelection}
                   hideTitle={hideHeader}
                 />
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <StockAdjustmentDialog
-                    items={items}
+                    items={filteredItems}
                     triggerButton={
                       <Button 
                         variant="outline" 
@@ -238,11 +264,35 @@ export default function Inventory({
                   />
                 </div>
               </div>
+
+              {/* Brand quick-filter strip */}
+              {brands.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap mb-4">
+                  <span className="text-xs font-medium text-muted-foreground">Brands:</span>
+                  <Badge
+                    variant={selectedBrand === 'all' ? 'default' : 'outline'}
+                    className="cursor-pointer text-xs"
+                    onClick={() => setSelectedBrand('all')}
+                  >
+                    All Brands
+                  </Badge>
+                  {brands.map((brand) => (
+                    <Badge
+                      key={brand}
+                      variant={selectedBrand === brand ? 'default' : 'outline'}
+                      className="cursor-pointer text-xs"
+                      onClick={() => setSelectedBrand(selectedBrand === brand ? 'all' : brand)}
+                    >
+                      {brand}
+                    </Badge>
+                  ))}
+                </div>
+              )}
               
               {/* Desktop Table */}
               <div className="flex-1 overflow-hidden">
                 <InventoryTable
-                  items={items}
+                  items={filteredItems}
                   stores={accessibleStores}
                   categories={categories}
                   selectedItems={selectedItems}
@@ -288,7 +338,7 @@ export default function Inventory({
               isOpen={showBulkActions}
               onClose={() => setShowBulkActions(false)}
               selectedItems={selectedItems}
-              items={items}
+              items={filteredItems}
               onClearSelection={handleClearSelection}
             />
           </>

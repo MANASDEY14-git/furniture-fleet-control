@@ -8,6 +8,7 @@ interface NewItemFormProps {
     name: string;
     categoryId: string;
     sellingPrice: number;
+    brand?: string;
   };
   onNewItemDataChange: (updates: Partial<NewItemFormProps['newItemData']>) => void;
 }
@@ -59,6 +60,16 @@ export default function NewItemForm({ newItemData, onNewItemDataChange }: NewIte
           onChange={(e) => onNewItemDataChange({ sellingPrice: parseFloat(e.target.value) || 0 })}
           required
           min="0"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="itemBrand">Brand (Optional)</Label>
+        <Input
+          id="itemBrand"
+          placeholder="e.g., Supreme, Cello"
+          value={newItemData.brand || ''}
+          onChange={(e) => onNewItemDataChange({ brand: e.target.value })}
         />
       </div>
     </div>

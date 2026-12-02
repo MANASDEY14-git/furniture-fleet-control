@@ -19,11 +19,14 @@ interface InventoryHeaderProps {
   onCategoryChange: (value: string) => void;
   selectedSupplier: string;
   onSupplierChange: (value: string) => void;
+  selectedBrand: string;
+  onBrandChange: (value: string) => void;
   showLowStock: boolean;
   onShowLowStockChange: (value: boolean) => void;
   stores: Store[];
   categories: Category[];
   suppliers: Supplier[];
+  brands: string[];
   selectedItems: string[];
   onClearSelection: () => void;
   hideTitle?: boolean;
@@ -38,11 +41,14 @@ export default function InventoryHeader({
   onCategoryChange,
   selectedSupplier,
   onSupplierChange,
+  selectedBrand,
+  onBrandChange,
   showLowStock,
   onShowLowStockChange,
   stores,
   categories,
   suppliers,
+  brands,
   selectedItems,
   onClearSelection,
   hideTitle = false
@@ -102,7 +108,7 @@ export default function InventoryHeader({
         </div>
 
         {/* Filters */}
-        <div className={`${isMobile ? 'grid grid-cols-2 gap-3' : 'flex items-center gap-4'}`}>
+        <div className={`${isMobile ? 'grid grid-cols-2 gap-3' : 'flex flex-wrap items-center gap-3'}`}>
           {/* Store Filter */}
           <Select value={selectedStore} onValueChange={onStoreChange}>
             <SelectTrigger className={isMobile ? 'w-full' : 'w-[160px]'}>
@@ -143,6 +149,21 @@ export default function InventoryHeader({
               {suppliers.map((supplier) => (
                 <SelectItem key={supplier.id} value={supplier.id}>
                   {supplier.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Brand Filter */}
+          <Select value={selectedBrand} onValueChange={onBrandChange}>
+            <SelectTrigger className={isMobile ? 'w-full' : 'w-[160px]'}>
+              <SelectValue placeholder="All Brands" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Brands</SelectItem>
+              {brands.map((brand) => (
+                <SelectItem key={brand} value={brand}>
+                  {brand}
                 </SelectItem>
               ))}
             </SelectContent>

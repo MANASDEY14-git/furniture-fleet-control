@@ -21,6 +21,7 @@ interface PurchaseItem {
   totalPrice: number;
   isNewItem: boolean;
   newItemName: string;
+  newItemBrand?: string;
   newItemSellingPrice: number;
   newItemCostPrice: number;
   newItemCategoryId: string;
@@ -49,6 +50,7 @@ export default function PurchaseItemRow({
   const { data: variants = [] } = useItemVariants(item.itemId);
   const hasVariants = variants.length > 0;
   const isDifferentSupplier = selectedItem && currentSupplierId && selectedItem.supplier_id !== currentSupplierId;
+  const selectedBrand = (selectedItem as (Item & { brand?: string | null }) | undefined)?.brand;
 
   return (
     <TableRow>
@@ -78,6 +80,11 @@ export default function PurchaseItemRow({
                 onChange={(e) => onUpdateItem(item.id, 'newItemName', e.target.value)}
                 placeholder="Enter new item name"
               />
+              <Input
+                value={item.newItemBrand || ''}
+                onChange={(e) => onUpdateItem(item.id, 'newItemBrand', e.target.value)}
+                placeholder="Brand (Optional, e.g., Supreme, Cello)"
+              />
               <Select
                 value={item.newItemCategoryId}
                 onValueChange={(value) => onUpdateItem(item.id, 'newItemCategoryId', value)}
@@ -101,10 +108,19 @@ export default function PurchaseItemRow({
                 filteredItems={availableItems}
                 onItemIdChange={(value) => onUpdateItem(item.id, 'itemId', value)}
               />
-              {isDifferentSupplier && (
-                <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-xs">
-                  Different supplier
-                </Badge>
+              {(selectedBrand || isDifferentSupplier) && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {selectedBrand && (
+                    <Badge variant="secondary" className="text-xs">
+                      Brand: {selectedBrand}
+                    </Badge>
+                  )}
+                  {isDifferentSupplier && (
+                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
+                      Multi-supplier (will link on save)
+                    </Badge>
+                  )}
+                </div>
               )}
 
               {hasVariants && item.itemId && (

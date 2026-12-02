@@ -24,6 +24,7 @@ interface PurchaseItem {
   totalPrice: number;
   isNewItem: boolean;
   newItemName: string;
+  newItemBrand?: string;
   newItemSellingPrice: number;
   newItemCostPrice: number;
   newItemCategoryId: string;
@@ -47,7 +48,7 @@ export default function RefactoredMultiItemPurchaseForm({
   const open = isControlled ? controlledOpen : internalOpen;
   const setOpen = isControlled ? controlledOnOpenChange! : setInternalOpen;
 
-  const [showAllItems, setShowAllItems] = useState(false);
+  const [showAllItems, setShowAllItems] = useState(true);
   const [formData, setFormData] = useState({
     invoiceNumber: '',
     invoiceDate: new Date().toISOString().split('T')[0],
@@ -58,7 +59,7 @@ export default function RefactoredMultiItemPurchaseForm({
 
   const [items, setItems] = useState<PurchaseItem[]>([{
     id: '1', itemId: '', itemName: '', quantity: 0, unitPrice: 0, totalPrice: 0,
-    isNewItem: false, newItemName: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
+    isNewItem: false, newItemName: '', newItemBrand: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
   }]);
 
   const {
@@ -87,7 +88,7 @@ export default function RefactoredMultiItemPurchaseForm({
   const addItem = () => {
     setItems([...items, {
       id: Date.now().toString(), itemId: '', itemName: '', quantity: 0, unitPrice: 0, totalPrice: 0,
-      isNewItem: false, newItemName: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
+      isNewItem: false, newItemName: '', newItemBrand: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
     }]);
   };
 
@@ -119,7 +120,7 @@ export default function RefactoredMultiItemPurchaseForm({
     if (!showAllItems && (updates.supplierId !== undefined || updates.storeId !== undefined)) {
       setItems([{
         id: '1', itemId: '', itemName: '', quantity: 0, unitPrice: 0, totalPrice: 0,
-        isNewItem: false, newItemName: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
+        isNewItem: false, newItemName: '', newItemBrand: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
       }]);
     }
     setFormData(prev => ({ ...prev, ...updates }));
@@ -145,9 +146,14 @@ export default function RefactoredMultiItemPurchaseForm({
     for (const item of validItems) {
       if (item.isNewItem) {
         const { data: newItem, error: itemError } = await supabase.from('items').insert([{
-          name: item.newItemName, category_id: item.newItemCategoryId,
-          supplier_id: formData.supplierId, store_id: formData.storeId,
-          cost_price: item.newItemCostPrice, selling_price: item.newItemSellingPrice, quantity_available: 0
+          name: item.newItemName,
+          category_id: item.newItemCategoryId,
+          brand: item.newItemBrand?.trim() || null,
+          supplier_id: formData.supplierId,
+          store_id: formData.storeId,
+          cost_price: item.newItemCostPrice,
+          selling_price: item.newItemSellingPrice,
+          quantity_available: 0
         }]).select().single();
         if (itemError) throw itemError;
         item.itemId = newItem.id;
@@ -174,7 +180,7 @@ export default function RefactoredMultiItemPurchaseForm({
     setRoundOff('');
     setItems([{
       id: '1', itemId: '', itemName: '', quantity: 0, unitPrice: 0, totalPrice: 0,
-      isNewItem: false, newItemName: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
+      isNewItem: false, newItemName: '', newItemBrand: '', newItemSellingPrice: 0, newItemCostPrice: 0, newItemCategoryId: ''
     }]);
   };
 
@@ -202,7 +208,7 @@ export default function RefactoredMultiItemPurchaseForm({
             <div className="flex items-center space-x-2 p-3 rounded-lg bg-muted">
               <Switch id="show-all-items-multi" checked={showAllItems} onCheckedChange={setShowAllItems} />
               <Label htmlFor="show-all-items-multi" className="text-sm">
-                Show items from all suppliers
+                Show items from all suppliers & brands
               </Label>
             </div>
 

@@ -30,7 +30,7 @@ export default function EnhancedPurchaseForm({
   const setOpen = isControlled ? controlledOnOpenChange! : setInternalOpen;
 
   const [isNewItem, setIsNewItem] = useState(false);
-  const [showAllItems, setShowAllItems] = useState(false);
+  const [showAllItems, setShowAllItems] = useState(true);
   const [formData, setFormData] = useState({
     storeId: '',
     supplierId: '',
@@ -46,7 +46,8 @@ export default function EnhancedPurchaseForm({
   const [newItemData, setNewItemData] = useState({
     name: '',
     categoryId: '',
-    sellingPrice: 0
+    sellingPrice: 0,
+    brand: ''
   });
 
   const {
@@ -108,11 +109,21 @@ export default function EnhancedPurchaseForm({
       itemData: isNewItem ? {
         name: newItemData.name,
         category_id: newItemData.categoryId,
-        selling_price: newItemData.sellingPrice
+        selling_price: newItemData.sellingPrice,
+        brand: newItemData.brand.trim() || null
       } : undefined
     };
 
-    await createPurchase.mutateAsync(purchaseData);
+    const purchase = await createPurchase.mutateAsync(purchaseData);
+    if (isNewItem && newItemData.brand.trim() && purchase?.item_id) {
+      const { error: brandError } = await supabase
+        .from('items')
+        .update({ brand: newItemData.brand.trim() })
+        .eq('id', purchase.item_id);
+      if (brandError) {
+        console.error('Failed to set brand on new item:', brandError);
+      }
+    }
     resetForm();
     setOpen(false);
   };
@@ -124,7 +135,7 @@ export default function EnhancedPurchaseForm({
       itemId: '', variantId: '', quantity: 0, totalCost: 0,
       paymentMethod: 'cash', bankAccountId: ''
     });
-    setNewItemData({ name: '', categoryId: '', sellingPrice: 0 });
+    setNewItemData({ name: '', categoryId: '', sellingPrice: 0, brand: '' });
     setIsNewItem(false);
   };
 
@@ -156,7 +167,7 @@ export default function EnhancedPurchaseForm({
               <div className="flex items-center space-x-2">
                 <Switch id="show-all-items" checked={showAllItems} onCheckedChange={setShowAllItems} />
                 <Label htmlFor="show-all-items">
-                  Show items from all suppliers
+                  Show items from all suppliers & brands
                 </Label>
               </div>
             )}

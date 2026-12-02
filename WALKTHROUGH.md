@@ -129,6 +129,17 @@ Every chapter follows the same rhythm: what Ram wants → where he clicks → wh
 
 **Remember:** enter the invoice number. It is the thread tying stock, supplier dues and payments together during a dispute.
 
+### Brand vs. Supplier — Buying the same brand from multiple suppliers
+
+- **Brand** (e.g. *Supreme*, *Cello*) is the product manufacturer, stored on the item (`Brand (Optional)`). Keep it separate from the vendor you buy from.
+- **Primary Supplier** is your default distributor or vendor for that item (e.g. *Gupta Trading*), not the brand owner.
+- **Buying the same brand/item from a second supplier** (for example, buying *Supreme* chairs from *Manas Trading* after previously buying them from *Gupta Trading*):
+  1. Open **Purchase Orders** and choose *Manas Trading* as the invoice supplier.
+  2. Keep **Show items from all suppliers & brands** enabled and select the **existing item** instead of creating a duplicate.
+  3. Save the purchase. Stock is added to the same item, *Manas Trading* is credited in the Supplier Ledger, and *Manas Trading* is linked to that item alongside *Gupta Trading* with their latest cost price.
+
+**Remember:** never create a second item just because you bought from a new supplier — one item per product keeps stock counts, sales history, and brand reports accurate.
+
 ---
 
 ## 7. Money in, money out — Payments & Bank Book

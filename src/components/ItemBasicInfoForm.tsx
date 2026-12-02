@@ -215,7 +215,7 @@ export default function ItemBasicInfoForm({ item, onSubmit, onCancel, isLoading 
         </div>
 
         <div className="space-y-3 md:space-y-2">
-          <Label htmlFor="supplier" className="text-foreground text-base md:text-sm font-medium">Supplier (Brand Owner)</Label>
+          <Label htmlFor="supplier" className="text-foreground text-base md:text-sm font-medium">Primary Supplier</Label>
           <SupplierSelector 
             value={formData.supplier_id} 
             onValueChange={(value) => setFormData({...formData, supplier_id: value})}
@@ -229,10 +229,10 @@ export default function ItemBasicInfoForm({ item, onSubmit, onCancel, isLoading 
             id="brand"
             value={formData.brand}
             onChange={(e) => setFormData({...formData, brand: e.target.value})}
-            placeholder="Defaults to Supplier Name"
+            placeholder="e.g., Supreme, Cello (keep separate from supplier)"
             className="h-12 md:h-10 text-base md:text-sm bg-background border-border focus:border-primary"
           />
-          <p className="text-[11px] text-muted-foreground">If empty, Supplier Name will be used as the Brand.</p>
+          <p className="text-[11px] text-muted-foreground">Product brand or manufacturer (e.g., Supreme, Cello) — keep separate from the supplier you buy from.</p>
         </div>
 
         <div className="space-y-3 md:space-y-2">

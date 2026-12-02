@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2, X, ShoppingCart, Check, ChevronsUpDown, Users, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import SupplierSelector from '@/components/SupplierSelector';
 import { useQuery } from '@tanstack/react-query';
 import { useStores } from '@/hooks/useStores';
+import { useSuppliers } from '@/hooks/useSuppliers';
 import { useStoreContext } from '@/contexts/StoreContext';
 import { useCreateSalesOrder } from '@/hooks/useSalesOrders';
 import { useEnhancedBOMByItem } from '@/hooks/useEnhancedBOM';
@@ -44,6 +45,8 @@ interface OrderItem {
   id: string;
   itemId: string;
   itemName: string;
+  brand?: string;
+  supplierName?: string;
   variantId?: string;
   variantName?: string;
   quantity: number;
@@ -117,6 +120,11 @@ export default function EnhancedSalesOrderForm({
   const {
     data: stores = []
   } = useStores();
+  const { data: suppliers = [] } = useSuppliers(formData.storeId || undefined);
+  const supplierMap = useMemo(
+    () => new Map(suppliers.map((s) => [s.id, s.name])),
+    [suppliers]
+  );
 
   // Pre-fill store when the form opens (user can still override)
   useEffect(() => {
@@ -136,7 +144,13 @@ export default function EnhancedSalesOrderForm({
   const filteredItems = availableItems.filter(item => {
     const matchesSupplier = isWalkInCustomer || !formData.supplierId || item.supplier_id === formData.supplierId;
     const matchesStore = !formData.storeId || item.store_id === formData.storeId;
-    const matchesSearch = !searchTerm || (item.name || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const term = searchTerm.trim().toLowerCase();
+    const primarySupplierName = item.supplier_id ? (supplierMap.get(item.supplier_id) || '') : '';
+    const matchesSearch =
+      !term ||
+      (item.name || '').toLowerCase().includes(term) ||
+      (item.brand || '').toLowerCase().includes(term) ||
+      primarySupplierName.toLowerCase().includes(term);
     return matchesSupplier && matchesStore && matchesSearch;
   });
   console.debug('[EnhancedSalesOrderForm] filters', {
@@ -179,6 +193,10 @@ export default function EnhancedSalesOrderForm({
           if (field === 'itemId') {
             const selectedItem = filteredItems.find(i => i.id === value);
             updatedItem.itemName = selectedItem?.name || '';
+            updatedItem.brand = selectedItem?.brand || undefined;
+            updatedItem.supplierName = selectedItem?.supplier_id
+              ? supplierMap.get(selectedItem.supplier_id)
+              : undefined;
             updatedItem.unitPrice = selectedItem?.selling_price || 0;
             updatedItem.availableStock = selectedItem?.quantity_available || 0;
             updatedItem.customizations = [];
@@ -541,7 +559,19 @@ export default function EnhancedSalesOrderForm({
                                      !item.itemId && "text-muted-foreground"
                                    )}
                                   >
-                                    {item.itemName || "Select item..."}{item.variantName ? ` - ${item.variantName}` : ''}
+                                    {item.itemName ? (
+                                      <span className="truncate text-left">
+                                        {item.itemName}
+                                        {item.variantName ? ` - ${item.variantName}` : ''}
+                                        {(item.brand || item.supplierName) && (
+                                          <span className="ml-1.5 text-xs text-muted-foreground font-normal">
+                                            ({[item.brand, item.supplierName].filter(Boolean).join(' • ')})
+                                          </span>
+                                        )}
+                                      </span>
+                                    ) : (
+                                      "Select item..."
+                                    )}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                   </Button>
                                </PopoverTrigger>
@@ -562,24 +592,41 @@ export default function EnhancedSalesOrderForm({
                                           : "Please select a store first."}
                                       </CommandEmpty>
                                       <CommandGroup heading={filteredItems.length > 0 ? `${filteredItems.length} items available` : undefined}>
-                                        {filteredItems.map((availableItem) => (
-                                          <CommandItem
-                                            key={availableItem.id}
-                                            value={availableItem.id}
-                                            onSelect={() => {
-                                              updateItem(item.id, 'itemId', availableItem.id);
-                                              setSearchTerm('');
-                                            }}
-                                          >
-                                            <Check
-                                              className={cn(
-                                                "mr-2 h-4 w-4",
-                                                item.itemId === availableItem.id ? "opacity-100" : "opacity-0"
-                                              )}
-                                            />
-                                            {availableItem.name} (Stock: {availableItem.quantity_available})
-                                          </CommandItem>
-                                        ))}
+                                        {filteredItems.map((availableItem) => {
+                                          const primarySupplierName = availableItem.supplier_id
+                                            ? supplierMap.get(availableItem.supplier_id)
+                                            : undefined;
+                                          return (
+                                            <CommandItem
+                                              key={availableItem.id}
+                                              value={availableItem.id}
+                                              onSelect={() => {
+                                                updateItem(item.id, 'itemId', availableItem.id);
+                                                setSearchTerm('');
+                                              }}
+                                              className="items-start"
+                                            >
+                                              <Check
+                                                className={cn(
+                                                  "mr-2 mt-0.5 h-4 w-4 shrink-0",
+                                                  item.itemId === availableItem.id ? "opacity-100" : "opacity-0"
+                                                )}
+                                              />
+                                              <div className="flex flex-col min-w-0">
+                                                <span className="font-medium truncate">
+                                                  {availableItem.name} (Stock: {availableItem.quantity_available})
+                                                </span>
+                                                {(availableItem.brand || primarySupplierName) && (
+                                                  <span className="text-xs text-muted-foreground truncate">
+                                                    {availableItem.brand ? `Brand: ${availableItem.brand}` : ''}
+                                                    {availableItem.brand && primarySupplierName ? ' • ' : ''}
+                                                    {primarySupplierName ? `Primary Supplier: ${primarySupplierName}` : ''}
+                                                  </span>
+                                                )}
+                                              </div>
+                                            </CommandItem>
+                                          );
+                                        })}
                                       </CommandGroup>
                                     </CommandList>
                                   </Command>
@@ -923,7 +970,19 @@ export default function EnhancedSalesOrderForm({
                                        !item.itemId && "text-muted-foreground"
                                      )}
                                     >
-                                      {item.itemName || "Select item..."}{item.variantName ? ` - ${item.variantName}` : ''}
+                                      {item.itemName ? (
+                                        <span className="truncate text-left">
+                                          {item.itemName}
+                                          {item.variantName ? ` - ${item.variantName}` : ''}
+                                          {(item.brand || item.supplierName) && (
+                                            <span className="ml-1.5 text-xs text-muted-foreground font-normal">
+                                              ({[item.brand, item.supplierName].filter(Boolean).join(' • ')})
+                                            </span>
+                                          )}
+                                        </span>
+                                      ) : (
+                                        "Select item..."
+                                      )}
                                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                  </PopoverTrigger>
@@ -944,24 +1003,41 @@ export default function EnhancedSalesOrderForm({
                                             : "Please select a store first."}
                                         </CommandEmpty>
                                         <CommandGroup heading={filteredItems.length > 0 ? `${filteredItems.length} items available` : undefined}>
-                                          {filteredItems.map((availableItem) => (
-                                            <CommandItem
-                                              key={availableItem.id}
-                                              value={availableItem.id}
-                                              onSelect={() => {
-                                                updateItem(item.id, 'itemId', availableItem.id);
-                                                setSearchTerm('');
-                                              }}
-                                            >
-                                              <Check
-                                                className={cn(
-                                                  "mr-2 h-4 w-4",
-                                                  item.itemId === availableItem.id ? "opacity-100" : "opacity-0"
-                                                )}
-                                              />
-                                              {availableItem.name} (Stock: {availableItem.quantity_available})
-                                            </CommandItem>
-                                          ))}
+                                          {filteredItems.map((availableItem) => {
+                                            const primarySupplierName = availableItem.supplier_id
+                                              ? supplierMap.get(availableItem.supplier_id)
+                                              : undefined;
+                                            return (
+                                              <CommandItem
+                                                key={availableItem.id}
+                                                value={availableItem.id}
+                                                onSelect={() => {
+                                                  updateItem(item.id, 'itemId', availableItem.id);
+                                                  setSearchTerm('');
+                                                }}
+                                                className="items-start"
+                                              >
+                                                <Check
+                                                  className={cn(
+                                                    "mr-2 mt-0.5 h-4 w-4 shrink-0",
+                                                    item.itemId === availableItem.id ? "opacity-100" : "opacity-0"
+                                                  )}
+                                                />
+                                                <div className="flex flex-col min-w-0">
+                                                  <span className="font-medium truncate">
+                                                    {availableItem.name} (Stock: {availableItem.quantity_available})
+                                                  </span>
+                                                  {(availableItem.brand || primarySupplierName) && (
+                                                    <span className="text-xs text-muted-foreground truncate">
+                                                      {availableItem.brand ? `Brand: ${availableItem.brand}` : ''}
+                                                      {availableItem.brand && primarySupplierName ? ' • ' : ''}
+                                                      {primarySupplierName ? `Primary Supplier: ${primarySupplierName}` : ''}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                              </CommandItem>
+                                            );
+                                          })}
                                         </CommandGroup>
                                       </CommandList>
                                     </Command>
