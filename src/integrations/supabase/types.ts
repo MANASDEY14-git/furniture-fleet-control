@@ -1367,6 +1367,62 @@ export type Database = {
         }
         Relationships: []
       }
+      item_suppliers: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_preferred: boolean | null
+          item_id: string
+          last_cost_price: number | null
+          store_id: string
+          supplier_id: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_preferred?: boolean | null
+          item_id: string
+          last_cost_price?: number | null
+          store_id: string
+          supplier_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_preferred?: boolean | null
+          item_id?: string
+          last_cost_price?: number | null
+          store_id?: string
+          supplier_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_suppliers_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_suppliers_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_suppliers_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_variants: {
         Row: {
           attributes: Json | null
@@ -2423,6 +2479,33 @@ export type Database = {
           },
         ]
       }
+      quote_sequences: {
+        Row: {
+          last_sequence: number
+          store_id: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          last_sequence?: number
+          store_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          last_sequence?: number
+          store_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_sequences_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_customizations: {
         Row: {
           bom_component_id: string | null
@@ -2752,6 +2835,7 @@ export type Database = {
           order_number: string
           order_sequence: number
           place_of_supply_state_code: string | null
+          quote_number: string | null
           quote_status: string | null
           round_off: number
           salesperson_name: string | null
@@ -2795,6 +2879,7 @@ export type Database = {
           order_number: string
           order_sequence?: number
           place_of_supply_state_code?: string | null
+          quote_number?: string | null
           quote_status?: string | null
           round_off?: number
           salesperson_name?: string | null
@@ -2837,6 +2922,7 @@ export type Database = {
           order_number?: string
           order_sequence?: number
           place_of_supply_state_code?: string | null
+          quote_number?: string | null
           quote_status?: string | null
           round_off?: number
           salesperson_name?: string | null
@@ -4346,7 +4432,7 @@ export type Database = {
         Returns: Json
       }
       convert_quote_to_order: {
-        Args: { _order_id: string }
+        Args: { _new_order_number?: string; _order_id: string }
         Returns: undefined
       }
       create_fin_transaction_atomic: {
@@ -4464,6 +4550,7 @@ export type Database = {
         Args: { p_date?: string; p_store_id: string }
         Returns: string
       }
+      generate_quote_number: { Args: { p_store_id: string }; Returns: string }
       get_active_financial_year: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4960,6 +5047,7 @@ export type Database = {
           supplier_id_filter?: string
         }
         Returns: {
+          brand: string
           category_id: string
           cost_price: number
           created_at: string

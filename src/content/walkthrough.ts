@@ -88,18 +88,19 @@ export const walkthroughSections: WalkthroughSection[] = [
     subtitle: 'Quotes, orders, advances and split commissions',
     want: 'A walk-in wants a sofa set. Ram needs a quote today and an order if she says yes.',
     steps: [
-      'Go to Sales Orders. Use the Orders / Quotes tabs to switch between confirmed business and pipeline.',
+      'Go to Sales Orders. Use the Orders / Quotes tabs to switch between confirmed business and pipeline. Filter by Supplier and date range to find orders matching either order-level or line-item-level suppliers.',
       'Press New Order (or New Quote). Search the customer in the customer box — if she is new, create her inline without leaving the form.',
-      'Add items. Where an item has variants (fabric, size, finish), pick the variant. Enter quantity, unit price and any discount.',
+      'Add items directly — there is no top-level Supplier selector on the Sales form. Each item in the dropdown displays its Brand and Primary Supplier, and where an item has variants (fabric, size, finish), pick the variant. Enter quantity, unit price and any discount.',
       'Type the salesperson’s name. If two people worked the sale, separate names with a comma — the revenue is split equally between them.',
       'Record the advance received, set the promised delivery date, and save.',
-      'A quote moves Draft → Sent → Accepted / Rejected. Once accepted, one click converts it into a real sales order.',
+      'A quote moves Draft → Sent → Accepted / Rejected. Once accepted, one click converts it into a real sales order, with an optional counter bill book number.',
     ],
     behind: [
-      'The order gets an auto-generated order number, which Ram can override manually if he keeps his own series.',
+      'New quotes automatically receive a sequential per-store Quote Number (QT-0001, QT-0002, ...). When an accepted quote is converted to an order, the original quote_number is preserved on the order alongside the auto-generated or counter bill book order number.',
       'The customer is created or matched in the customer master, her address is synced, and a ledger entry is raised for the order value.',
       'Advance payments are recorded as receipts and the balance due is recalculated on every payment.',
       'Split salespeople are stored on the order and attributed proportionally in Sales Intelligence.',
+      'Filtering Sales by Supplier + date range matches both order-level and line-item-level suppliers, so mixed-supplier floor sales are never missed.',
     ],
     gotcha:
       'Quotes do not touch stock or the ledger. Only an accepted quote converted to an order does.',
@@ -134,13 +135,14 @@ export const walkthroughSections: WalkthroughSection[] = [
     subtitle: 'What is on the floor, and why it changed',
     want: 'Ram wants his system stock to match what he can physically point at in the showroom.',
     steps: [
-      'Inventory lists the catalogue with quantity, cost price, selling price, brand, warehouse and supplier. Items can carry variants with their own stock.',
+      'Inventory lists the catalogue with quantity, cost price, selling price, Brand (e.g. Supreme, Cello), warehouse and Primary Supplier (e.g. Gupta Trading). Filter by Brand in Inventory to slice stock by manufacturer regardless of who supplied it. Items can carry variants with their own stock.',
       'Set an opening balance per item when a financial year starts, so a year opens with the right quantity and value.',
       'Use Stock Adjustment for breakage, samples, corrections or found stock — always with a reason.',
       'Low-stock alerts flag items running thin, variant-aware where variants exist.',
       'Stock Ledger and Material Stock Ledger show every single movement — purchase in, sale out, adjustment, production consumption — with the document behind it.',
     ],
     behind: [
+      'Brand is stored separately from Primary Supplier, and additional vendors are linked via item_suppliers — so buying the same item from another supplier never requires duplicating the catalogue entry.',
       'Stock is deducted for a sale when the order is paid in full or marked delivered, whichever happens first. Not at order entry.',
       'Cancelling an order reverses everything it did: stock returns, ledger entries are undone, and the order becomes terminal.',
       'Parent item quantity stays in sync with the total of its variants.',
@@ -157,7 +159,7 @@ export const walkthroughSections: WalkthroughSection[] = [
     steps: [
       'Purchase Orders records a purchase, multiple items on one invoice, with invoice number and date.',
       'Suppliers holds the supplier master with contact person, GSTIN and per-store access, plus a purchase history for each supplier.',
-      'The same item can be bought from an alternative supplier when the usual one cannot deliver.',
+      'Keep Brand (like Supreme or Cello) separate from Primary Supplier (like Gupta Trading). When Ram buys the same item from an alternative vendor such as Manas Trading, he can record the purchase against that supplier without duplicating the item — item_suppliers links multiple suppliers to one item.',
       'Supplier Ledger shows dues per supplier following Golden Rules of Accounting: purchases are Credits (Cr) that increase liability, and payments are Debits (Dr) that settle it.',
     ],
     behind: [

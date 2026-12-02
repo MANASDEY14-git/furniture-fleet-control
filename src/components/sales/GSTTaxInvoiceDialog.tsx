@@ -187,7 +187,95 @@ export default function GSTTaxInvoiceDialog({
   const hsnSummary = Array.from(hsnSummaryMap.values());
 
   const handlePrint = () => {
-    window.print();
+    const invoiceEl = document.getElementById('gst-tax-invoice');
+    if (!invoiceEl) {
+      window.print();
+      return;
+    }
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+
+    const headStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .map((el) => el.outerHTML)
+      .join('\n');
+
+    let printed = false;
+    const triggerPrint = () => {
+      if (printed) return;
+      printed = true;
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => {
+          if (document.body.contains(iframe)) {
+            document.body.removeChild(iframe);
+          }
+        }, 1500);
+      }
+    };
+
+    iframe.onload = () => {
+      setTimeout(triggerPrint, 200);
+    };
+
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>Tax Invoice - ${invoiceNumber}</title>
+          ${headStyles}
+          <style>
+            @page {
+              size: A4;
+              margin: 10mm;
+            }
+            html, body {
+              margin: 0 !important;
+              padding: 0 !important;
+              height: auto !important;
+              overflow: visible !important;
+              background: #ffffff !important;
+              color: #171717 !important;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            #gst-tax-invoice {
+              width: 100% !important;
+              max-width: none !important;
+              margin: 0 !important;
+              box-shadow: none !important;
+              background: #ffffff !important;
+              color: #171717 !important;
+            }
+          </style>
+        </head>
+        <body class="bg-white text-neutral-900">
+          ${invoiceEl.outerHTML}
+        </body>
+      </html>
+    `);
+    doc.close();
+
+    // Fallback in case onload does not fire for document.write in some browsers
+    setTimeout(triggerPrint, 500);
   };
 
   if (!order) return null;
@@ -520,57 +608,6 @@ export default function GSTTaxInvoiceDialog({
           </div>
 
         </div>
-
-        {/* Print Stylesheet Hook */}
-        <style dangerouslySetInnerHTML={{
-          __html: `
-            @media print {
-              @page {
-                size: A4;
-                margin: 10mm;
-              }
-              html, body {
-                height: auto !important;
-                overflow: visible !important;
-                background: #ffffff !important;
-              }
-              body > *:not([data-radix-portal]) {
-                display: none !important;
-              }
-              [data-radix-portal] {
-                position: static !important;
-              }
-              [data-radix-portal] > div[data-state="open"]:not([role="dialog"]) {
-                display: none !important;
-              }
-              [role="dialog"] {
-                position: static !important;
-                transform: none !important;
-                inset: auto !important;
-                width: 100% !important;
-                max-width: none !important;
-                max-height: none !important;
-                height: auto !important;
-                overflow: visible !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                border: none !important;
-                box-shadow: none !important;
-                background: #ffffff !important;
-              }
-              [role="dialog"] > button {
-                display: none !important;
-              }
-              #gst-tax-invoice {
-                position: static !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 8px !important;
-                border: 1px solid #d4d4d4 !important;
-              }
-            }
-          `
-        }} />
       </DialogContent>
     </Dialog>
   );
