@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -7,11 +8,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Printer, Download, FileText, CheckCircle2 } from 'lucide-react';
-import { formatCurrency } from '@/utils/currencyUtils';
+import { Printer, FileText } from 'lucide-react';
 import { numberToWordsINR, getStateByCode, calculateGST } from '@/utils/gstUtils';
 import { useStores } from '@/hooks/useStores';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
+import { supabase } from '@/integrations/supabase/client';
 
 interface SalesOrderItem {
   id: string;
@@ -44,10 +45,48 @@ export default function GSTTaxInvoiceDialog({
   open,
   onOpenChange,
 }: GSTTaxInvoiceDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!isControlled) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
+
+  const orderId = order?.id || order?.sale_id;
+
+  const { data: fetchedOrder } = useQuery({
+    queryKey: ['gst-tax-invoice-order', orderId],
+    enabled: isOpen && !!orderId,
+    queryFn: async () => {
+      const [{ data: orderRow, error: orderErr }, { data: itemRows, error: itemsErr }] = await Promise.all([
+        supabase
+          .from('sales_orders')
+          .select('*, customers(gst_number, legal_name, name)')
+          .eq('id', orderId)
+          .single(),
+        supabase
+          .from('sales_order_items')
+          .select('*')
+          .eq('order_id', orderId)
+          .eq('is_removed', false),
+      ]);
+      if (orderErr) throw orderErr;
+      if (itemsErr) throw itemsErr;
+      return {
+        ...orderRow,
+        customer_gst: (orderRow as any)?.customers?.gst_number || null,
+        sales_order_items: itemRows || [],
+      };
+    },
+  });
+
+  const effectiveOrder = fetchedOrder ? { ...order, ...fetchedOrder } : order;
+
   const { data: stores = [] } = useStores();
   const { data: bankAccounts = [] } = useBankAccounts();
 
-  const store = stores.find((s: any) => s.id === order?.store_id) || {
+  const store = stores.find((s: any) => s.id === effectiveOrder?.store_id) || {
     name: 'BIJOY FURNISHERS',
     location: '15, Raja S.C. Mullick Road, Kolkata - 700086, West Bengal',
     gstin: '19AAACB1234F1Z5',
@@ -57,14 +96,14 @@ export default function GSTTaxInvoiceDialog({
     email: 'info@bijoyfurnishers.com',
   };
 
-  const storeBank = bankAccounts.find((b: any) => b.store_id === order?.store_id && b.is_active) || bankAccounts[0];
+  const storeBank = bankAccounts.find((b: any) => b.store_id === effectiveOrder?.store_id && b.is_active) || bankAccounts[0];
 
   const supplierState = getStateByCode(store.state_code || '19');
-  const posStateCode = order?.place_of_supply_state_code || store.state_code || '19';
+  const posStateCode = effectiveOrder?.place_of_supply_state_code || store.state_code || '19';
   const posState = getStateByCode(posStateCode);
   const isIntraState = (store.state_code || '19') === posStateCode;
 
-  const rawItems: SalesOrderItem[] = (order?.sales_order_items || order?.items || []).filter(
+  const rawItems: SalesOrderItem[] = (effectiveOrder?.sales_order_items || effectiveOrder?.items || []).filter(
     (item: any) => !item.is_removed
   );
 
@@ -112,9 +151,9 @@ export default function GSTTaxInvoiceDialog({
   const totalSGST = computedItems.reduce((acc, i) => acc + (i.sgst_amount || 0), 0);
   const totalIGST = computedItems.reduce((acc, i) => acc + (i.igst_amount || 0), 0);
   const totalTax = totalCGST + totalSGST + totalIGST;
-  const roundOff = Number(order?.round_off) || 0;
-  const grandTotal = (Number(order?.total_amount) || (totalTaxable + totalTax)) + roundOff;
-  const advancePaid = Number(order?.advance_paid) || 0;
+  const roundOff = Number(effectiveOrder?.round_off) || 0;
+  const grandTotal = Number(effectiveOrder?.total_amount) || (totalTaxable + totalTax + roundOff);
+  const advancePaid = Number(effectiveOrder?.total_paid ?? effectiveOrder?.advance_paid) || 0;
   const balanceDue = Math.max(0, grandTotal - advancePaid);
 
   // Group by HSN for statutory HSN tax summary table
@@ -153,11 +192,11 @@ export default function GSTTaxInvoiceDialog({
 
   if (!order) return null;
 
-  const invoiceNumber = order.invoice_number || order.order_number || 'INV-DRAFT';
-  const invoiceDate = order.invoice_date || order.date || new Date().toISOString().split('T')[0];
+  const invoiceNumber = effectiveOrder.invoice_number || effectiveOrder.order_number || 'INV-DRAFT';
+  const invoiceDate = effectiveOrder.invoice_date || effectiveOrder.date || new Date().toISOString().split('T')[0];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-8 bg-card text-card-foreground print:max-w-none print:w-full print:p-0 print:border-none print:shadow-none print:overflow-visible">
         <DialogHeader className="print:hidden flex flex-row items-center justify-between pb-4 border-b">
@@ -217,7 +256,7 @@ export default function GSTTaxInvoiceDialog({
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-neutral-600 dark:text-neutral-400">Order Reference:</span>
-                <span className="font-mono">{order.order_number}</span>
+                <span className="font-mono">{effectiveOrder.order_number}</span>
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-neutral-600 dark:text-neutral-400">Place of Supply (POS):</span>
@@ -225,7 +264,7 @@ export default function GSTTaxInvoiceDialog({
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-neutral-600 dark:text-neutral-400">Reverse Charge:</span>
-                <span className="font-medium uppercase">{order.is_reverse_charge ? 'Yes' : 'No'}</span>
+                <span className="font-medium uppercase">{effectiveOrder.is_reverse_charge ? 'Yes' : 'No'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="font-semibold text-neutral-600 dark:text-neutral-400">Supply Type:</span>
@@ -239,12 +278,12 @@ export default function GSTTaxInvoiceDialog({
             {/* Recipient */}
             <div className="p-3 space-y-1">
               <span className="text-[10px] uppercase font-bold text-neutral-500 block">Details of Recipient (Billed To)</span>
-              <p className="text-sm font-bold">{order.customer_name || 'Walk-in Customer'}</p>
-              <p className="text-neutral-700 dark:text-neutral-300">{order.customer_address || 'Address not provided'}</p>
-              <p>Phone: {order.customer_phone || '—'}</p>
-              {order.customer_phone_2 && <p>Alt Phone: {order.customer_phone_2}</p>}
+              <p className="text-sm font-bold">{effectiveOrder.customer_name || 'Walk-in Customer'}</p>
+              <p className="text-neutral-700 dark:text-neutral-300">{effectiveOrder.customer_address || 'Address not provided'}</p>
+              <p>Phone: {effectiveOrder.customer_phone || '—'}</p>
+              {effectiveOrder.customer_phone_2 && <p>Alt Phone: {effectiveOrder.customer_phone_2}</p>}
               <p className="font-semibold">
-                GSTIN / UIN: <span className="font-mono">{order.customer_gst || order.gst_number || 'Unregistered'}</span>
+                GSTIN / UIN: <span className="font-mono">{effectiveOrder.customer_gst || effectiveOrder.gst_number || 'Unregistered'}</span>
               </p>
               <p>State: {posState?.name || 'West Bengal'} (Code: {posStateCode})</p>
             </div>
@@ -252,10 +291,10 @@ export default function GSTTaxInvoiceDialog({
             {/* Consignee */}
             <div className="p-3 space-y-1 bg-neutral-50/50 dark:bg-neutral-900/50">
               <span className="text-[10px] uppercase font-bold text-neutral-500 block">Consignee (Shipped To)</span>
-              <p className="text-sm font-bold">{order.customer_name || 'Walk-in Customer'}</p>
-              <p className="text-neutral-700 dark:text-neutral-300">{order.customer_address || 'Same as Billing Address'}</p>
-              <p>Delivery Date: {order.delivery_date ? new Date(order.delivery_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'As scheduled'}</p>
-              <p>Delivery Status: <span className="font-semibold">{order.delivery_status || 'Pending'}</span></p>
+              <p className="text-sm font-bold">{effectiveOrder.customer_name || 'Walk-in Customer'}</p>
+              <p className="text-neutral-700 dark:text-neutral-300">{effectiveOrder.customer_address || 'Same as Billing Address'}</p>
+              <p>Delivery Date: {effectiveOrder.delivery_date ? new Date(effectiveOrder.delivery_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'As scheduled'}</p>
+              <p>Delivery Status: <span className="font-semibold">{effectiveOrder.delivery_status || 'Pending'}</span></p>
               <p>State of Destination: {posState?.name || 'West Bengal'} (Code: {posStateCode})</p>
             </div>
           </div>
@@ -486,20 +525,48 @@ export default function GSTTaxInvoiceDialog({
         <style dangerouslySetInnerHTML={{
           __html: `
             @media print {
-              body * {
-                visibility: hidden;
+              @page {
+                size: A4;
+                margin: 10mm;
               }
-              #gst-tax-invoice, #gst-tax-invoice * {
-                visibility: visible;
+              html, body {
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+              }
+              body > *:not([data-radix-portal]) {
+                display: none !important;
+              }
+              [data-radix-portal] {
+                position: static !important;
+              }
+              [data-radix-portal] > div[data-state="open"]:not([role="dialog"]) {
+                display: none !important;
+              }
+              [role="dialog"] {
+                position: static !important;
+                transform: none !important;
+                inset: auto !important;
+                width: 100% !important;
+                max-width: none !important;
+                max-height: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+              }
+              [role="dialog"] > button {
+                display: none !important;
               }
               #gst-tax-invoice {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 12px;
-                border: none;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 8px !important;
+                border: 1px solid #d4d4d4 !important;
               }
             }
           `
