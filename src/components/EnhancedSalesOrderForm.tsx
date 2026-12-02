@@ -15,7 +15,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import SupplierSelector from '@/components/SupplierSelector';
 import { useQuery } from '@tanstack/react-query';
 import { useStores } from '@/hooks/useStores';
 import { useSuppliers } from '@/hooks/useSuppliers';
@@ -72,7 +71,6 @@ export default function EnhancedSalesOrderForm({
   const [formData, setFormData] = useState({
     orderNumber: '',
     storeId: '',
-    supplierId: '',
     deliveryStatus: DeliveryStatus.Pending,
     date: new Date().toISOString().split('T')[0],
     customerId: null as string | null,
@@ -102,12 +100,12 @@ export default function EnhancedSalesOrderForm({
     customizations: []
   }]);
   const { data: availableItems = [], isLoading: itemsLoading, error: itemsError } = useQuery({
-    queryKey: ['items-search', formData.storeId, formData.supplierId, searchTerm, isWalkInCustomer],
+    queryKey: ['items-search', formData.storeId, searchTerm],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('search_items_enhanced', {
         search_term: searchTerm || null,
         store_id_filter: formData.storeId || null,
-        supplier_id_filter: isWalkInCustomer || !formData.supplierId ? null : formData.supplierId,
+        supplier_id_filter: null,
         page_size: 200,
         page_offset: 0,
       });
@@ -142,7 +140,6 @@ export default function EnhancedSalesOrderForm({
     orderItemId: ''
   });
   const filteredItems = availableItems.filter(item => {
-    const matchesSupplier = isWalkInCustomer || !formData.supplierId || item.supplier_id === formData.supplierId;
     const matchesStore = !formData.storeId || item.store_id === formData.storeId;
     const term = searchTerm.trim().toLowerCase();
     const primarySupplierName = item.supplier_id ? (supplierMap.get(item.supplier_id) || '') : '';
@@ -151,11 +148,10 @@ export default function EnhancedSalesOrderForm({
       (item.name || '').toLowerCase().includes(term) ||
       (item.brand || '').toLowerCase().includes(term) ||
       primarySupplierName.toLowerCase().includes(term);
-    return matchesSupplier && matchesStore && matchesSearch;
+    return matchesStore && matchesSearch;
   });
   console.debug('[EnhancedSalesOrderForm] filters', {
     storeId: formData.storeId,
-    supplierId: formData.supplierId,
     isWalkInCustomer,
     searchTerm,
     availableCount: Array.isArray(availableItems) ? availableItems.length : 0,
@@ -265,7 +261,23 @@ export default function EnhancedSalesOrderForm({
       alert(`Please select a bank account for the ${formData.advancePaymentMethod.replace('_', ' ').toUpperCase()} advance payment.`);
       return;
     }
-    const supplierId = isWalkInCustomer ? null : formData.supplierId;
+    const orderItems = validItems.map(item => {
+      const selectedItem = availableItems.find(i => i.id === item.itemId);
+      return {
+        item_id: item.itemId,
+        item_name: item.itemName,
+        variant_id: item.variantId || null,
+        supplier_id: selectedItem?.supplier_id ?? null,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+        total_price: item.totalPrice
+      };
+    });
+    const itemSupplierIds = new Set(orderItems.map(i => i.supplier_id).filter(Boolean));
+    const sharedSupplierId =
+      itemSupplierIds.size === 1 && orderItems.every(i => i.supplier_id)
+        ? (Array.from(itemSupplierIds)[0] as string)
+        : null;
     try {
       // Build customizations array from all items
       const allCustomizations = validItems.flatMap(item =>
@@ -281,7 +293,7 @@ export default function EnhancedSalesOrderForm({
       await createSalesOrder.mutateAsync({
         order_number: documentType === 'quote' ? '' : formData.orderNumber,
         store_id: formData.storeId,
-        supplier_id: supplierId,
+        supplier_id: sharedSupplierId,
         delivery_status: formData.deliveryStatus,
         date: formData.date,
         customer_id: formData.customerId || null,
@@ -297,18 +309,7 @@ export default function EnhancedSalesOrderForm({
         document_type: documentType,
         advance_payment_method: formData.advancePaymentMethod,
         advance_bank_account_id: formData.advanceBankAccountId || null,
-        items: validItems.map(item => {
-          const selectedItem = filteredItems.find(i => i.id === item.itemId);
-          return {
-            item_id: item.itemId,
-            item_name: item.itemName,
-            variant_id: item.variantId || null,
-            supplier_id: selectedItem?.supplier_id || null,
-            quantity: item.quantity,
-            unit_price: item.unitPrice,
-            total_price: item.totalPrice
-          };
-        }),
+        items: orderItems,
         customizations: allCustomizations.length > 0 ? allCustomizations : undefined
       });
       resetForm();
@@ -321,7 +322,6 @@ export default function EnhancedSalesOrderForm({
     setFormData({
       orderNumber: '',
       storeId: '',
-      supplierId: '',
       deliveryStatus: DeliveryStatus.Pending,
       date: new Date().toISOString().split('T')[0],
       customerId: null,
@@ -479,23 +479,9 @@ export default function EnhancedSalesOrderForm({
                   <div className="flex items-center space-x-3">
                     <Checkbox id="walkInCustomer" checked={isWalkInCustomer} onCheckedChange={checked => {
                     setIsWalkInCustomer(checked as boolean);
-                    if (checked) {
-                      setFormData({
-                        ...formData,
-                        supplierId: ''
-                      });
-                    }
                   }} />
                     <Label htmlFor="walkInCustomer" className="text-base">Walk-in Customer</Label>
                   </div>
-
-                  {!isWalkInCustomer && <div className="space-y-2">
-                      <Label htmlFor="supplier" className="text-sm font-medium">Supplier *</Label>
-                      <SupplierSelector value={formData.supplierId} onValueChange={value => setFormData({
-                    ...formData,
-                    supplierId: value
-                  })} />
-                    </div>}
 
                   <CustomerSelector
                     storeId={formData.storeId}
@@ -585,9 +571,7 @@ export default function EnhancedSalesOrderForm({
                                     />
                                     <CommandList>
                                       <CommandEmpty>
-                                        {formData.storeId && formData.supplierId 
-                                          ? "No items found for this store and supplier."
-                                          : formData.storeId
+                                        {formData.storeId
                                           ? "No items found for this store."
                                           : "Please select a store first."}
                                       </CommandEmpty>
@@ -879,23 +863,9 @@ export default function EnhancedSalesOrderForm({
                 <div className="flex items-center space-x-2">
                   <Checkbox id="walkInCustomer" checked={isWalkInCustomer} onCheckedChange={checked => {
                   setIsWalkInCustomer(checked as boolean);
-                  if (checked) {
-                    setFormData({
-                      ...formData,
-                      supplierId: ''
-                    });
-                  }
                 }} />
                   <Label htmlFor="walkInCustomer">Walk-in Customer</Label>
                 </div>
-
-                {!isWalkInCustomer && <div className="space-y-2">
-                    <Label htmlFor="supplier">Supplier *</Label>
-                    <SupplierSelector value={formData.supplierId} onValueChange={value => setFormData({
-                  ...formData,
-                  supplierId: value
-                })} />
-                  </div>}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <CustomerSelector
@@ -996,9 +966,7 @@ export default function EnhancedSalesOrderForm({
                                       />
                                       <CommandList>
                                         <CommandEmpty>
-                                          {formData.storeId && formData.supplierId 
-                                            ? "No items found for this store and supplier."
-                                            : formData.storeId
+                                          {formData.storeId
                                             ? "No items found for this store."
                                             : "Please select a store first."}
                                         </CommandEmpty>
