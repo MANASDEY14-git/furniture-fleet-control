@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 export interface InventoryIntelligenceRow {
   item_id: string;
@@ -222,5 +223,87 @@ export function useBatchAnalysis(params: {
       return (data ?? []) as unknown as StockBatchRow[];
     },
     staleTime: 60 * 1000,
+  });
+}
+
+export interface SaleBatchAllocationRow {
+  allocation_id: string;
+  batch_id: string;
+  batch_number: string;
+  batch_received_date: string;
+  variant_id: string | null;
+  variant_name: string | null;
+  sales_order_item_id: string;
+  order_id: string;
+  order_number: string | null;
+  order_date: string;
+  customer_name: string | null;
+  allocated_quantity: number;
+  unit_cost: number;
+  allocated_at: string;
+}
+
+export function useItemSaleBatchAllocations(params: {
+  itemId?: string | null;
+  storeId?: string | null;
+  enabled?: boolean;
+}) {
+  const storeId = params.storeId && params.storeId !== 'all' ? params.storeId : null;
+
+  return useQuery({
+    queryKey: ['sale-batch-allocations', params.itemId ?? null, storeId],
+    enabled: Boolean(params.itemId) && (params.enabled ?? true),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_item_sale_batch_allocations' as never, {
+        p_item_id: params.itemId,
+        p_store_id: storeId,
+      } as never);
+
+      if (error) {
+        console.error('[sale-batch-allocations]', error);
+        throw error;
+      }
+
+      return (data ?? []) as unknown as SaleBatchAllocationRow[];
+    },
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useReassignSaleBatch() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (params: {
+      allocationId: string;
+      targetBatchId: string;
+      quantity?: number;
+    }) => {
+      const { data, error } = await supabase.rpc('reassign_sale_batch_allocation' as never, {
+        p_allocation_id: params.allocationId,
+        p_target_batch_id: params.targetBatchId,
+        p_quantity: params.quantity ?? null,
+      } as never);
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['batch-analysis'] });
+      queryClient.invalidateQueries({ queryKey: ['sale-batch-allocations'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-intelligence'] });
+      toast({
+        title: 'Batch Reassigned',
+        description: 'Sale deduction has been moved to the selected batch.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Reassignment Failed',
+        description: error.message || 'Could not reassign batch allocation.',
+        variant: 'destructive',
+      });
+    },
   });
 }

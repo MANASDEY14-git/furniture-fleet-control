@@ -3,9 +3,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Image as ImageIcon, Sparkles, TrendingUp, Clock, AlertTriangle, ShieldCheck, DollarSign, Calendar, Package, Layers } from 'lucide-react';
+import { Image as ImageIcon, Sparkles, TrendingUp, Clock, AlertTriangle, ShieldCheck, DollarSign, Calendar, Package, Layers, ArrowLeftRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
-import { useBatchAnalysis, type InventoryIntelligenceItem } from '@/hooks/useInventoryIntelligence';
+import {
+  useBatchAnalysis,
+  useItemSaleBatchAllocations,
+  useReassignSaleBatch,
+  type InventoryIntelligenceItem,
+} from '@/hooks/useInventoryIntelligence';
 
 interface ProductDetailDrawerProps {
   item: InventoryIntelligenceItem | null;
@@ -24,12 +31,21 @@ interface SalesHistoryItem {
 export function ProductDetailDrawer({ item, onClose }: ProductDetailDrawerProps) {
   const [salesHistory, setSalesHistory] = useState<SalesHistoryItem[]>([]);
   const [loadingSales, setLoadingSales] = useState(false);
+  const [targetBatchByAlloc, setTargetBatchByAlloc] = useState<Record<string, string>>({});
 
   const { data: batches = [], isLoading: loadingBatches } = useBatchAnalysis({
     itemId: item?.id ?? null,
     includeDepleted: true,
     enabled: Boolean(item?.id),
   });
+
+  const { data: allocations = [], isLoading: loadingAllocations } = useItemSaleBatchAllocations({
+    itemId: item?.id ?? null,
+    storeId: item?.store_id ?? null,
+    enabled: Boolean(item?.id),
+  });
+
+  const reassignBatch = useReassignSaleBatch();
 
   useEffect(() => {
     if (!item?.id) {
@@ -258,6 +274,112 @@ export function ProductDetailDrawer({ item, onClose }: ProductDetailDrawerProps)
                   ))}
                 </div>
               )}
+
+              {/* Sale Batch Allocations — Switch which batch was deducted */}
+              <div className="pt-3 border-t space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-primary" />
+                    Sale Batch Allocations
+                  </h4>
+                  <span className="text-[11px] text-muted-foreground">
+                    Switch if a newer batch was delivered instead of old stock
+                  </span>
+                </div>
+
+                {loadingAllocations ? (
+                  <div className="text-center py-4 text-xs text-muted-foreground">Loading sale allocations...</div>
+                ) : allocations.length === 0 ? (
+                  <div className="text-center py-4 text-xs text-muted-foreground">
+                    No sale batch deductions recorded for this item yet.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {allocations.map((alloc) => {
+                      const eligibleTargets = batches.filter(
+                        (b) =>
+                          b.batch_id !== alloc.batch_id &&
+                          (b.variant_id ?? null) === (alloc.variant_id ?? null) &&
+                          b.quantity_remaining >= alloc.allocated_quantity
+                      );
+                      const selectedTarget = targetBatchByAlloc[alloc.allocation_id] ?? '';
+
+                      return (
+                        <div key={alloc.allocation_id} className="p-2.5 rounded-lg border bg-muted/20 space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span className="font-semibold text-foreground">
+                                {alloc.order_number || 'Order'}
+                              </span>
+                              {alloc.customer_name && (
+                                <span className="text-muted-foreground"> • {alloc.customer_name}</span>
+                              )}
+                              <div className="text-[11px] text-muted-foreground">
+                                Order Date: {alloc.order_date} • Qty: <strong>{alloc.allocated_quantity}</strong>
+                              </div>
+                            </div>
+                            <Badge variant="outline" className="text-[10px] font-mono">
+                              {alloc.batch_number} ({alloc.batch_received_date})
+                            </Badge>
+                          </div>
+
+                          {eligibleTargets.length > 0 ? (
+                            <div className="flex items-center gap-2">
+                              <Select
+                                value={selectedTarget}
+                                onValueChange={(val) =>
+                                  setTargetBatchByAlloc((prev) => ({ ...prev, [alloc.allocation_id]: val }))
+                                }
+                              >
+                                <SelectTrigger className="h-7 text-[11px] flex-1">
+                                  <SelectValue placeholder="Switch to another batch..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {eligibleTargets.map((tb) => (
+                                    <SelectItem key={tb.batch_id} value={tb.batch_id} className="text-xs">
+                                      {tb.batch_number} • {tb.received_date} ({tb.quantity_remaining} left)
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                className="h-7 text-[11px] px-2.5"
+                                disabled={!selectedTarget || reassignBatch.isPending}
+                                onClick={() => {
+                                  if (!selectedTarget) return;
+                                  reassignBatch.mutate(
+                                    {
+                                      allocationId: alloc.allocation_id,
+                                      targetBatchId: selectedTarget,
+                                    },
+                                    {
+                                      onSuccess: () => {
+                                        setTargetBatchByAlloc((prev) => {
+                                          const next = { ...prev };
+                                          delete next[alloc.allocation_id];
+                                          return next;
+                                        });
+                                      },
+                                    }
+                                  );
+                                }}
+                              >
+                                Switch
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="text-[11px] text-muted-foreground">
+                              No other active batch with ≥ {alloc.allocated_quantity} units available.
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </TabsContent>
           </Tabs>
         </div>
