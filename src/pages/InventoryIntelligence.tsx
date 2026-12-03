@@ -5,6 +5,7 @@ import { InventoryIntelligenceHeader } from '@/components/inventory-intelligence
 import { InventoryKpiCards } from '@/components/inventory-intelligence/InventoryKpiCards';
 import { BusinessInsights } from '@/components/inventory-intelligence/BusinessInsights';
 import { InventoryAgeAnalysis } from '@/components/inventory-intelligence/InventoryAgeAnalysis';
+import { BatchAnalysisTable } from '@/components/inventory-intelligence/BatchAnalysisTable';
 import { HeroProductAnalytics } from '@/components/inventory-intelligence/HeroProductAnalytics';
 import { FastMovingProducts } from '@/components/inventory-intelligence/FastMovingProducts';
 import { CashLockedInventory } from '@/components/inventory-intelligence/CashLockedInventory';
@@ -66,6 +67,15 @@ export default function InventoryIntelligence({
 
       {/* Inventory Age Analysis */}
       <InventoryAgeAnalysis items={items} />
+
+      {/* FIFO Batch Analysis */}
+      <BatchAnalysisTable
+        storeId={currentStoreId}
+        onSelectItemId={(itemId) => {
+          const found = items.find((i) => i.id === itemId);
+          if (found) setSelectedProduct(found);
+        }}
+      />
 
       {/* Cash Locked Inventory */}
       <CashLockedInventory items={items} onSelectProduct={setSelectedProduct} />

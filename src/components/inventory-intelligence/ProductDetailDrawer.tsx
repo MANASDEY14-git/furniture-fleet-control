@@ -3,9 +3,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Image as ImageIcon, Sparkles, TrendingUp, Clock, AlertTriangle, ShieldCheck, DollarSign, Calendar, Package } from 'lucide-react';
+import { Image as ImageIcon, Sparkles, TrendingUp, Clock, AlertTriangle, ShieldCheck, DollarSign, Calendar, Package, Layers } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import type { InventoryIntelligenceItem } from '@/hooks/useInventoryIntelligence';
+import { useBatchAnalysis, type InventoryIntelligenceItem } from '@/hooks/useInventoryIntelligence';
 
 interface ProductDetailDrawerProps {
   item: InventoryIntelligenceItem | null;
@@ -24,6 +24,12 @@ interface SalesHistoryItem {
 export function ProductDetailDrawer({ item, onClose }: ProductDetailDrawerProps) {
   const [salesHistory, setSalesHistory] = useState<SalesHistoryItem[]>([]);
   const [loadingSales, setLoadingSales] = useState(false);
+
+  const { data: batches = [], isLoading: loadingBatches } = useBatchAnalysis({
+    itemId: item?.id ?? null,
+    includeDepleted: true,
+    enabled: Boolean(item?.id),
+  });
 
   useEffect(() => {
     if (!item?.id) {
@@ -102,8 +108,9 @@ export function ProductDetailDrawer({ item, onClose }: ProductDetailDrawerProps)
 
         <div className="p-4">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid grid-cols-3 w-full mb-4 text-xs">
+            <TabsList className="grid grid-cols-4 w-full mb-4 text-xs">
               <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="batches">Batches ({batches.filter(b => b.quantity_remaining > 0).length})</TabsTrigger>
               <TabsTrigger value="sales">Sales History</TabsTrigger>
               <TabsTrigger value="ai">Intelligence</TabsTrigger>
             </TabsList>
@@ -219,6 +226,38 @@ export function ProductDetailDrawer({ item, onClose }: ProductDetailDrawerProps)
                   )}
                 </div>
               </Card>
+            </TabsContent>
+
+            {/* TAB 2: BATCHES (FIFO) */}
+            <TabsContent value="batches" className="space-y-3">
+              {loadingBatches ? (
+                <div className="text-center py-8 text-xs text-muted-foreground">Loading batches...</div>
+              ) : batches.length === 0 ? (
+                <div className="text-center py-8 text-xs text-muted-foreground">No batch records found for this item.</div>
+              ) : (
+                <div className="space-y-2">
+                  {batches.map((b) => (
+                    <div key={b.batch_id} className="p-3 rounded-lg border bg-card/60 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-semibold text-foreground flex items-center gap-1.5">
+                          <Layers className="h-3.5 w-3.5 text-primary" />
+                          {b.batch_number}
+                        </span>
+                        <Badge variant={b.quantity_remaining > 0 ? 'secondary' : 'outline'} className="text-[10px]">
+                          {b.quantity_remaining > 0 ? `${b.quantity_remaining} / ${b.initial_quantity} left` : 'Sold Out'}
+                        </Badge>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between text-[11px] text-muted-foreground gap-2">
+                        <span>Received: <strong className="text-foreground">{b.received_date}</strong> ({b.age_days}d • {b.age_bucket})</span>
+                        <span>Cost: <strong className="text-foreground">₹{Number(b.unit_cost || 0).toLocaleString('en-IN')}</strong></span>
+                      </div>
+                      {b.notes && (
+                        <div className="text-[11px] text-muted-foreground">{b.notes}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>

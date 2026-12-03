@@ -171,3 +171,56 @@ export function useInventoryIntelligence(filters: InventoryFiltersState) {
     staleTime: 60 * 1000,
   });
 }
+
+export interface StockBatchRow {
+  batch_id: string;
+  batch_number: string;
+  store_id: string;
+  store_name: string | null;
+  item_id: string;
+  item_name: string;
+  variant_id: string | null;
+  variant_name: string | null;
+  category_name: string | null;
+  source_type: 'purchase' | 'production' | 'opening_balance' | 'adjustment' | 'transfer_in' | 'backfill';
+  received_date: string;
+  age_days: number;
+  age_bucket: 'Healthy' | 'Watch' | 'Slow Moving' | 'Dead Stock' | 'Critical';
+  initial_quantity: number;
+  quantity_remaining: number;
+  quantity_sold: number;
+  unit_cost: number;
+  selling_price: number;
+  remaining_cost_value: number;
+  remaining_selling_value: number;
+  notes: string | null;
+}
+
+export function useBatchAnalysis(params: {
+  storeId?: string | null;
+  itemId?: string | null;
+  includeDepleted?: boolean;
+  enabled?: boolean;
+}) {
+  const storeId = params.storeId && params.storeId !== 'all' ? params.storeId : null;
+
+  return useQuery({
+    queryKey: ['batch-analysis', storeId, params.itemId ?? null, Boolean(params.includeDepleted)],
+    enabled: params.enabled ?? true,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_batch_analysis' as never, {
+        p_store_id: storeId,
+        p_item_id: params.itemId ?? null,
+        p_include_depleted: Boolean(params.includeDepleted),
+      } as never);
+
+      if (error) {
+        console.error('[batch-analysis]', error);
+        throw error;
+      }
+
+      return (data ?? []) as unknown as StockBatchRow[];
+    },
+    staleTime: 60 * 1000,
+  });
+}
