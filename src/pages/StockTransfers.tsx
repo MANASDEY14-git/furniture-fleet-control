@@ -43,6 +43,7 @@ export default function StockTransfers() {
     return ['received', 'received_with_discrepancy', 'cancelled'].includes(transfer.status);
   });
 
+  const dispatchAllowed = (transfer: StockTransfer) => canManage && (activeStoreId === 'all' || transfer.source_store_id === activeStoreId);
   const receiveAllowed = (transfer: StockTransfer) => canManage && transfer.dispatched_by !== user?.id && (activeStoreId === 'all' || transfer.destination_store_id === activeStoreId);
 
   return (
@@ -99,7 +100,7 @@ export default function StockTransfers() {
                 <TableCell><Badge variant={transfer.status === 'received_with_discrepancy' ? 'destructive' : transfer.status === 'received' ? 'default' : 'secondary'}>{statusLabels[transfer.status] || transfer.status}</Badge></TableCell>
                 <TableCell><div className="flex justify-end gap-2">
                   {transfer.challan_number && <TransferDocument transfer={transfer} sourceName={names[transfer.source_store_id] || 'Source godown'} destinationName={names[transfer.destination_store_id] || 'Destination godown'} />}
-                  {transfer.status === 'draft' && canManage && (
+                  {transfer.status === 'draft' && dispatchAllowed(transfer) && (
                     <Button size="sm" onClick={() => dispatch.mutate(transfer.id)} disabled={dispatch.isPending}>
                       <Send className="mr-1 h-3.5 w-3.5" /> Dispatch
                     </Button>

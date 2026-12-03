@@ -37,7 +37,10 @@ export function ReceiveTransferDialog({ transfer }: Props) {
     if (!entry) return false;
     const outstanding = Number(line.quantity_dispatched) - Number(line.quantity_received) - Number(line.quantity_damaged) - Number(line.quantity_short);
     const accounted = accountedFor(line.id);
-    return accounted <= outstanding && [entry.received, entry.damaged, entry.short].every((value) => value >= 0 && Number.isInteger(value));
+    const needsNote = entry.damaged > 0 || entry.short > 0;
+    return accounted <= outstanding
+      && [entry.received, entry.damaged, entry.short].every((value) => value >= 0 && Number.isInteger(value))
+      && (!needsNote || entry.note.trim() !== '');
   });
   const isValid = linesValid && transfer.stock_transfer_lines.some((line) => accountedFor(line.id) > 0);
 
@@ -75,7 +78,7 @@ export function ReceiveTransferDialog({ transfer }: Props) {
                   <div className="space-y-1"><Label>Accepted</Label><Input type="number" min="0" step="1" value={entry?.received ?? 0} onChange={(event) => update(line.id, 'received', event.target.value)} /></div>
                   <div className="space-y-1"><Label>Damaged</Label><Input type="number" min="0" step="1" value={entry?.damaged ?? 0} onChange={(event) => update(line.id, 'damaged', event.target.value)} /></div>
                   <div className="space-y-1"><Label>Short</Label><Input type="number" min="0" step="1" value={entry?.short ?? 0} onChange={(event) => update(line.id, 'short', event.target.value)} /></div>
-                  <div className="space-y-1"><Label>Discrepancy note</Label><Input value={entry?.note ?? ''} onChange={(event) => update(line.id, 'note', event.target.value)} /></div>
+                  <div className="space-y-1"><Label>Discrepancy note{entry && (entry.damaged > 0 || entry.short > 0) ? ' (required)' : ''}</Label><Input value={entry?.note ?? ''} onChange={(event) => update(line.id, 'note', event.target.value)} /></div>
                 </div>
               </div>
             );
