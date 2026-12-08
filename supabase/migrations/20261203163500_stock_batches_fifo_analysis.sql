@@ -793,7 +793,7 @@ BEGIN
       ELSE 'Keep Normal'
     END AS recommended_action
   FROM scored sc
-  ORDER BY sc.inventory_value DESC;
+  ORDER BY sc.inv_value DESC;
 END;
 $$;
 

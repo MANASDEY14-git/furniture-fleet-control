@@ -15,6 +15,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useStores } from '@/hooks/useStores';
 import { useStockLedger, StockLedgerEntry } from '@/hooks/useStockLedger';
+import { useItemVariants } from '@/hooks/useItemVariants';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -30,12 +32,18 @@ export default function StockLedger({
   selectedItemId?: string | null;
 }) {
   const [selectedItem, setSelectedItem] = useState<string>(selectedItemId || 'all');
+  const [selectedVariant, setSelectedVariant] = useState<string>('all');
   
   useEffect(() => {
     if (selectedItemId) {
       setSelectedItem(selectedItemId);
     }
   }, [selectedItemId]);
+
+  const handleItemChange = (newItemId: string) => {
+    setSelectedItem(newItemId);
+    setSelectedVariant('all');
+  };
 
   const [selectedStore, setSelectedStore] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<'today' | 'week' | 'month' | 'year' | 'custom'>('year');
@@ -60,8 +68,10 @@ export default function StockLedger({
     },
   });
   const { data: stores = [], isLoading: storesLoading } = useStores();
+  const { data: variants = [] } = useItemVariants(selectedItem !== 'all' ? selectedItem : undefined);
   const { data: stockResult, isLoading: stockLoading, refetch } = useStockLedger({
     itemId: selectedItem,
+    variantId: selectedVariant === 'all' ? undefined : selectedVariant,
     storeId: selectedStore === 'all' ? undefined : selectedStore,
     dateFilter,
     customDateRange
@@ -222,9 +232,29 @@ export default function StockLedger({
               <StockLedgerItemSelector
                 selectedItemId={selectedItem}
                 items={items}
-                onItemChange={setSelectedItem}
+                onItemChange={handleItemChange}
               />
             </div>
+
+            {/* Variant Selection (shown when selected item has variants) */}
+            {selectedItem !== 'all' && variants.length > 0 && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-blue-200">Variant</label>
+                <Select value={selectedVariant} onValueChange={setSelectedVariant}>
+                  <SelectTrigger className="bg-slate-700 border-blue-500/30 text-white">
+                    <SelectValue placeholder="All Variants" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-blue-500/30 text-white">
+                    <SelectItem value="all">All Variants ({variants.length})</SelectItem>
+                    {variants.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.variant_name} {v.sku ? `(${v.sku})` : ''} — Stock: {v.quantity_available}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Store Selection */}
             <div className="space-y-2">

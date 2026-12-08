@@ -28,6 +28,7 @@ export interface StockLedgerResult {
 
 interface UseStockLedgerParams {
   itemId?: string;
+  variantId?: string;
   storeId?: string;
   dateFilter: 'today' | 'week' | 'month' | 'year' | 'custom';
   customDateRange?: { from: Date; to: Date } | null;
@@ -35,11 +36,11 @@ interface UseStockLedgerParams {
 
 import { useFinancialYear } from '@/contexts/FinancialYearContext';
 
-export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }: UseStockLedgerParams) => {
+export const useStockLedger = ({ itemId, variantId, storeId, dateFilter, customDateRange }: UseStockLedgerParams) => {
   const { selectedYear } = useFinancialYear();
   
   return useQuery({
-    queryKey: ['stock-ledger', itemId, storeId, dateFilter, customDateRange, selectedYear?.id],
+    queryKey: ['stock-ledger', itemId, variantId, storeId, dateFilter, customDateRange, selectedYear?.id],
     enabled: !!selectedYear,
     queryFn: async (): Promise<StockLedgerResult> => {
       if (!selectedYear) {
@@ -100,8 +101,10 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
 
       // Calculate opening balance at the start of the view window (startDate)
       // 1. Fetch base opening balance at selectedYear.start_date from item_opening_balances
+      // (item_opening_balances is item-level; when auditing a specific variant, start from 0 + variant movements)
       let baseOpeningQty = 0;
-      if (itemId && itemId !== 'all') {
+      const isVariantFiltered = Boolean(variantId && variantId !== 'all');
+      if (itemId && itemId !== 'all' && !isVariantFiltered) {
         let obQuery = supabase
           .from('item_opening_balances')
           .select('opening_quantity')
@@ -127,6 +130,9 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
           .gte('date', startStr)
           .lt('date', viewStartStr)
           .eq('item_id', itemId);
+        if (isVariantFiltered && variantId) {
+          ipQuery = ipQuery.eq('variant_id', variantId);
+        }
         if (storeId) {
           ipQuery = ipQuery.eq('store_id', storeId);
         }
@@ -138,6 +144,7 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
           .from('sales_order_items')
           .select(`
             quantity,
+            variant_id,
             sales_orders!inner (
               date,
               store_id
@@ -149,7 +156,8 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
         const intermediateSalesQty = isData?.filter(s => {
           const saleDate = s.sales_orders.date;
           const matchesStore = !storeId || s.sales_orders.store_id === storeId;
-          return saleDate >= startStr && saleDate < viewStartStr && matchesStore;
+          const matchesVariant = !isVariantFiltered || s.variant_id === variantId;
+          return saleDate >= startStr && saleDate < viewStartStr && matchesStore && matchesVariant;
         }).reduce((sum, s) => sum + s.quantity, 0) || 0;
 
         // Adjustments between startStr and startDate
@@ -159,32 +167,39 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
           .gte('created_at', startStr)
           .lt('created_at', startDate.toISOString())
           .eq('item_id', itemId);
+        if (isVariantFiltered && variantId) {
+          iaQuery = iaQuery.eq('variant_id', variantId);
+        }
         if (storeId) {
           iaQuery = iaQuery.eq('store_id', storeId);
         }
         const { data: iaData } = await iaQuery;
         const intermediateAdjustmentsQty = iaData?.reduce((sum, a) => sum + a.quantity_change, 0) || 0;
 
-        const { data: priorTransferLines, error: priorTransferError } = await supabase
-          .from('stock_transfer_lines')
-          .select('source_item_id, destination_item_id, quantity_dispatched, stock_transfers!inner(dispatched_at, status)')
-          .or(`source_item_id.eq.${itemId},destination_item_id.eq.${itemId}`);
-        if (priorTransferError) throw priorTransferError;
+        let priorTransferOut = 0;
+        let priorTransferIn = 0;
+        if (!isVariantFiltered) {
+          const { data: priorTransferLines, error: priorTransferError } = await supabase
+            .from('stock_transfer_lines')
+            .select('source_item_id, destination_item_id, quantity_dispatched, stock_transfers!inner(dispatched_at, status)')
+            .or(`source_item_id.eq.${itemId},destination_item_id.eq.${itemId}`);
+          if (priorTransferError) throw priorTransferError;
 
-        const priorTransferOut = (priorTransferLines || []).reduce((sum, line) => {
-          const dispatchedAt = line.stock_transfers.dispatched_at;
-          return line.source_item_id === itemId && line.stock_transfers.status !== 'cancelled' && dispatchedAt && dispatchedAt < startDate.toISOString()
-            ? sum + Number(line.quantity_dispatched)
-            : sum;
-        }, 0);
+          priorTransferOut = (priorTransferLines || []).reduce((sum, line) => {
+            const dispatchedAt = line.stock_transfers.dispatched_at;
+            return line.source_item_id === itemId && line.stock_transfers.status !== 'cancelled' && dispatchedAt && dispatchedAt < startDate.toISOString()
+              ? sum + Number(line.quantity_dispatched)
+              : sum;
+          }, 0);
 
-        const { data: priorReceipts, error: priorReceiptError } = await supabase
-          .from('stock_transfer_receipt_lines')
-          .select('quantity_received, stock_transfer_receipts!inner(received_at), stock_transfer_lines!inner(destination_item_id)')
-          .eq('stock_transfer_lines.destination_item_id', itemId)
-          .lt('stock_transfer_receipts.received_at', startDate.toISOString());
-        if (priorReceiptError) throw priorReceiptError;
-        const priorTransferIn = (priorReceipts || []).reduce((sum, receipt) => sum + Number(receipt.quantity_received), 0);
+          const { data: priorReceipts, error: priorReceiptError } = await supabase
+            .from('stock_transfer_receipt_lines')
+            .select('quantity_received, stock_transfer_receipts!inner(received_at), stock_transfer_lines!inner(destination_item_id)')
+            .eq('stock_transfer_lines.destination_item_id', itemId)
+            .lt('stock_transfer_receipts.received_at', startDate.toISOString());
+          if (priorReceiptError) throw priorReceiptError;
+          priorTransferIn = (priorReceipts || []).reduce((sum, receipt) => sum + Number(receipt.quantity_received), 0);
+        }
 
         openingBalance = baseOpeningQty + intermediatePurchasesQty - intermediateSalesQty + intermediateAdjustmentsQty - priorTransferOut + priorTransferIn;
       }
@@ -211,6 +226,9 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
 
       if (itemId && itemId !== 'all') {
         purchaseQuery = purchaseQuery.eq('item_id', itemId);
+      }
+      if (isVariantFiltered && variantId) {
+        purchaseQuery = purchaseQuery.eq('variant_id', variantId);
       }
       if (storeId) {
         purchaseQuery = purchaseQuery.eq('store_id', storeId);
@@ -278,6 +296,11 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
           return;
         }
 
+        // Apply variant filter
+        if (isVariantFiltered && saleItem.variant_id !== variantId) {
+          return;
+        }
+
         // Apply store filter
         if (storeId && saleStoreId !== storeId) {
           return;
@@ -322,6 +345,9 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
       if (itemId && itemId !== 'all') {
         adjustmentsQuery = adjustmentsQuery.eq('item_id', itemId);
       }
+      if (isVariantFiltered && variantId) {
+        adjustmentsQuery = adjustmentsQuery.eq('variant_id', variantId);
+      }
       if (storeId) {
         adjustmentsQuery = adjustmentsQuery.eq('store_id', storeId);
       }
@@ -349,60 +375,63 @@ export const useStockLedger = ({ itemId, storeId, dateFilter, customDateRange }:
         });
       });
 
-      // Transfer out is recorded when the source dispatches the batch.
-      let transferOutQuery = supabase
-        .from('stock_transfer_lines')
-        .select('source_item_id, item_name_snapshot, quantity_dispatched, unit_transfer_price, line_value, stock_transfers!inner(source_store_id, dispatched_at, challan_number, status)')
-        .not('stock_transfers.dispatched_at', 'is', null)
-        .neq('stock_transfers.status', 'cancelled')
-        .gte('stock_transfers.dispatched_at', startDate.toISOString())
-        .lte('stock_transfers.dispatched_at', endDate.toISOString());
-      if (itemId && itemId !== 'all') transferOutQuery = transferOutQuery.eq('source_item_id', itemId);
-      if (storeId) transferOutQuery = transferOutQuery.eq('stock_transfers.source_store_id', storeId);
-      const { data: transferOutLines, error: transferOutError } = await transferOutQuery;
-      if (transferOutError) throw transferOutError;
-      transferOutLines?.forEach((line) => {
-        if (!line.stock_transfers.dispatched_at) return;
-        stockEntries.push({
-          date: line.stock_transfers.dispatched_at,
-          type: 'transfer_out',
-          item_name: line.item_name_snapshot,
-          item_id: line.source_item_id,
-          quantity: Number(line.quantity_dispatched),
-          unit_price: Number(line.unit_transfer_price),
-          total_amount: Number(line.line_value),
-          reference_number: line.stock_transfers.challan_number || undefined,
-          store_id: line.stock_transfers.source_store_id,
-          balance: 0,
-          adjustment_type: ['in_transit', 'partially_received'].includes(line.stock_transfers.status) ? 'in_transit' : 'transfer_out',
+      // Transfer out / in are item-level; skip when filtering to a specific variant
+      if (!isVariantFiltered) {
+        // Transfer out is recorded when the source dispatches the batch.
+        let transferOutQuery = supabase
+          .from('stock_transfer_lines')
+          .select('source_item_id, item_name_snapshot, quantity_dispatched, unit_transfer_price, line_value, stock_transfers!inner(source_store_id, dispatched_at, challan_number, status)')
+          .not('stock_transfers.dispatched_at', 'is', null)
+          .neq('stock_transfers.status', 'cancelled')
+          .gte('stock_transfers.dispatched_at', startDate.toISOString())
+          .lte('stock_transfers.dispatched_at', endDate.toISOString());
+        if (itemId && itemId !== 'all') transferOutQuery = transferOutQuery.eq('source_item_id', itemId);
+        if (storeId) transferOutQuery = transferOutQuery.eq('stock_transfers.source_store_id', storeId);
+        const { data: transferOutLines, error: transferOutError } = await transferOutQuery;
+        if (transferOutError) throw transferOutError;
+        transferOutLines?.forEach((line) => {
+          if (!line.stock_transfers.dispatched_at) return;
+          stockEntries.push({
+            date: line.stock_transfers.dispatched_at,
+            type: 'transfer_out',
+            item_name: line.item_name_snapshot,
+            item_id: line.source_item_id,
+            quantity: Number(line.quantity_dispatched),
+            unit_price: Number(line.unit_transfer_price),
+            total_amount: Number(line.line_value),
+            reference_number: line.stock_transfers.challan_number || undefined,
+            store_id: line.stock_transfers.source_store_id,
+            balance: 0,
+            adjustment_type: ['in_transit', 'partially_received'].includes(line.stock_transfers.status) ? 'in_transit' : 'transfer_out',
+          });
         });
-      });
 
-      // Transfer in is recorded only for quantities accepted at the destination.
-      let transferInQuery = supabase
-        .from('stock_transfer_receipt_lines')
-        .select('quantity_received, stock_transfer_receipts!inner(received_at, receipt_number), stock_transfer_lines!inner(destination_item_id, item_name_snapshot, unit_transfer_price, transfer_id, stock_transfers!inner(destination_store_id, challan_number))')
-        .gte('stock_transfer_receipts.received_at', startDate.toISOString())
-        .lte('stock_transfer_receipts.received_at', endDate.toISOString());
-      if (itemId && itemId !== 'all') transferInQuery = transferInQuery.eq('stock_transfer_lines.destination_item_id', itemId);
-      if (storeId) transferInQuery = transferInQuery.eq('stock_transfer_lines.stock_transfers.destination_store_id', storeId);
-      const { data: transferInLines, error: transferInError } = await transferInQuery;
-      if (transferInError) throw transferInError;
-      transferInLines?.forEach((receipt) => {
-        const line = receipt.stock_transfer_lines;
-        stockEntries.push({
-          date: receipt.stock_transfer_receipts.received_at,
-          type: 'transfer_in',
-          item_name: line.item_name_snapshot,
-          item_id: line.destination_item_id,
-          quantity: Number(receipt.quantity_received),
-          unit_price: Number(line.unit_transfer_price),
-          total_amount: Number(receipt.quantity_received) * Number(line.unit_transfer_price),
-          reference_number: line.stock_transfers.challan_number || receipt.stock_transfer_receipts.receipt_number,
-          store_id: line.stock_transfers.destination_store_id,
-          balance: 0,
+        // Transfer in is recorded only for quantities accepted at the destination.
+        let transferInQuery = supabase
+          .from('stock_transfer_receipt_lines')
+          .select('quantity_received, stock_transfer_receipts!inner(received_at, receipt_number), stock_transfer_lines!inner(destination_item_id, item_name_snapshot, unit_transfer_price, transfer_id, stock_transfers!inner(destination_store_id, challan_number))')
+          .gte('stock_transfer_receipts.received_at', startDate.toISOString())
+          .lte('stock_transfer_receipts.received_at', endDate.toISOString());
+        if (itemId && itemId !== 'all') transferInQuery = transferInQuery.eq('stock_transfer_lines.destination_item_id', itemId);
+        if (storeId) transferInQuery = transferInQuery.eq('stock_transfer_lines.stock_transfers.destination_store_id', storeId);
+        const { data: transferInLines, error: transferInError } = await transferInQuery;
+        if (transferInError) throw transferInError;
+        transferInLines?.forEach((receipt) => {
+          const line = receipt.stock_transfer_lines;
+          stockEntries.push({
+            date: receipt.stock_transfer_receipts.received_at,
+            type: 'transfer_in',
+            item_name: line.item_name_snapshot,
+            item_id: line.destination_item_id,
+            quantity: Number(receipt.quantity_received),
+            unit_price: Number(line.unit_transfer_price),
+            total_amount: Number(receipt.quantity_received) * Number(line.unit_transfer_price),
+            reference_number: line.stock_transfers.challan_number || receipt.stock_transfer_receipts.receipt_number,
+            store_id: line.stock_transfers.destination_store_id,
+            balance: 0,
+          });
         });
-      });
+      }
 
       // Sort by date (oldest first) for balance calculation
       const sortedEntries = stockEntries.sort((a, b) => 
