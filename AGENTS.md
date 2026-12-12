@@ -1,1 +1,3 @@
 Order-specific secondary customer phone numbers are stored as snapshots on sales_orders, separate from the customer master, so contact changes do not rewrite historical order records.
+
+Keep the app-shell service worker disabled after the stale-cache cleanup release unless offline support is explicitly requested and rebuilt with network-first page navigation.
