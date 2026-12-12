@@ -3074,6 +3074,122 @@ export type Database = {
           },
         ]
       }
+      stock_batch_allocations: {
+        Row: {
+          allocated_at: string
+          batch_id: string
+          id: string
+          quantity: number
+          reference_id: string
+          reference_type: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_at?: string
+          batch_id: string
+          id?: string
+          quantity: number
+          reference_id: string
+          reference_type: string
+          unit_cost?: number
+        }
+        Update: {
+          allocated_at?: string
+          batch_id?: string
+          id?: string
+          quantity?: number
+          reference_id?: string
+          reference_type?: string
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_batch_allocations_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "stock_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_batches: {
+        Row: {
+          batch_number: string
+          created_at: string
+          id: string
+          initial_quantity: number
+          is_active: boolean
+          item_id: string
+          notes: string | null
+          quantity_remaining: number
+          received_date: string
+          source_id: string | null
+          source_type: string
+          store_id: string
+          unit_cost: number
+          updated_at: string
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_number: string
+          created_at?: string
+          id?: string
+          initial_quantity: number
+          is_active?: boolean
+          item_id: string
+          notes?: string | null
+          quantity_remaining: number
+          received_date?: string
+          source_id?: string | null
+          source_type: string
+          store_id: string
+          unit_cost?: number
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Update: {
+          batch_number?: string
+          created_at?: string
+          id?: string
+          initial_quantity?: number
+          is_active?: boolean
+          item_id?: string
+          notes?: string | null
+          quantity_remaining?: number
+          received_date?: string
+          source_id?: string | null
+          source_type?: string
+          store_id?: string
+          unit_cost?: number
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_batches_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_batches_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_batches_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "item_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_transfer_events: {
         Row: {
           actor_id: string
@@ -4431,6 +4547,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      consume_stock_fifo: {
+        Args: {
+          p_item_id: string
+          p_qty: number
+          p_ref_id: string
+          p_ref_type: string
+          p_store_id: string
+          p_variant_id: string
+        }
+        Returns: number
+      }
       convert_quote_to_order: {
         Args: { _new_order_number?: string; _order_id: string }
         Returns: undefined
@@ -4446,57 +4573,114 @@ export type Database = {
         }
         Returns: string
       }
-      create_sales_order_secure: {
-        Args: {
-          _advance_bank_account_id?: string
-          _advance_paid?: number
-          _advance_payment_method?: string
-          _customer_address?: string
-          _customer_id?: string
-          _customer_name?: string
-          _customer_phone?: string
-          _customizations?: Json
-          _date?: string
-          _delivery_date?: string
-          _delivery_status?: string
-          _description?: string
-          _document_type?: string
-          _items?: Json
-          _order_number: string
-          _round_off?: number
-          _salesperson_name?: string
-          _store_id: string
-          _supplier_id?: string
-          _total_amount?: number
-        }
-        Returns: string
-      }
-      create_sales_order_with_secondary_phone: {
-        Args: {
-          _advance_bank_account_id?: string
-          _advance_paid?: number
-          _advance_payment_method?: string
-          _customer_address?: string
-          _customer_id?: string
-          _customer_name?: string
-          _customer_phone?: string
-          _customer_phone_2?: string
-          _customizations?: Json
-          _date?: string
-          _delivery_date?: string
-          _delivery_status?: string
-          _description?: string
-          _document_type?: string
-          _items?: Json
-          _order_number: string
-          _round_off?: number
-          _salesperson_name?: string
-          _store_id: string
-          _supplier_id?: string
-          _total_amount?: number
-        }
-        Returns: string
-      }
+      create_sales_order_secure:
+        | {
+            Args: {
+              _advance_bank_account_id?: string
+              _advance_paid?: number
+              _advance_payment_method?: string
+              _customer_address?: string
+              _customer_id?: string
+              _customer_name?: string
+              _customer_phone?: string
+              _customizations?: Json
+              _date?: string
+              _delivery_date?: string
+              _delivery_status?: string
+              _description?: string
+              _document_type?: string
+              _items?: Json
+              _order_number: string
+              _round_off?: number
+              _salesperson_name?: string
+              _store_id: string
+              _supplier_id?: string
+              _total_amount?: number
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _advance_bank_account_id?: string
+              _advance_description?: string
+              _advance_paid?: number
+              _advance_payment_method?: string
+              _advance_transaction_reference?: string
+              _customer_address?: string
+              _customer_id?: string
+              _customer_name?: string
+              _customer_phone?: string
+              _customizations?: Json
+              _date?: string
+              _delivery_date?: string
+              _delivery_status?: string
+              _description?: string
+              _document_type?: string
+              _items?: Json
+              _order_number: string
+              _round_off?: number
+              _salesperson_name?: string
+              _store_id: string
+              _supplier_id?: string
+              _total_amount?: number
+            }
+            Returns: string
+          }
+      create_sales_order_with_secondary_phone:
+        | {
+            Args: {
+              _advance_bank_account_id?: string
+              _advance_paid?: number
+              _advance_payment_method?: string
+              _customer_address?: string
+              _customer_id?: string
+              _customer_name?: string
+              _customer_phone?: string
+              _customer_phone_2?: string
+              _customizations?: Json
+              _date?: string
+              _delivery_date?: string
+              _delivery_status?: string
+              _description?: string
+              _document_type?: string
+              _items?: Json
+              _order_number: string
+              _round_off?: number
+              _salesperson_name?: string
+              _store_id: string
+              _supplier_id?: string
+              _total_amount?: number
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _advance_bank_account_id?: string
+              _advance_description?: string
+              _advance_paid?: number
+              _advance_payment_method?: string
+              _advance_transaction_reference?: string
+              _customer_address?: string
+              _customer_id?: string
+              _customer_name?: string
+              _customer_phone?: string
+              _customer_phone_2?: string
+              _customizations?: Json
+              _date?: string
+              _delivery_date?: string
+              _delivery_status?: string
+              _description?: string
+              _document_type?: string
+              _items?: Json
+              _order_number: string
+              _round_off?: number
+              _salesperson_name?: string
+              _store_id: string
+              _supplier_id?: string
+              _total_amount?: number
+            }
+            Returns: string
+          }
       create_stock_transfer_draft: {
         Args: {
           _destination_store_id: string
@@ -4545,6 +4729,10 @@ export type Database = {
       generate_ai_insights: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      generate_batch_number: {
+        Args: { p_received_date?: string }
+        Returns: string
       }
       generate_gst_invoice_number: {
         Args: { p_date?: string; p_store_id: string }
@@ -4616,6 +4804,36 @@ export type Database = {
           transaction_reference: string
           type: string
           upi_id: string
+        }[]
+      }
+      get_batch_analysis: {
+        Args: {
+          p_include_depleted?: boolean
+          p_item_id?: string
+          p_store_id?: string
+        }
+        Returns: {
+          age_bucket: string
+          age_days: number
+          batch_id: string
+          batch_number: string
+          category_name: string
+          initial_quantity: number
+          item_id: string
+          item_name: string
+          notes: string
+          quantity_remaining: number
+          quantity_sold: number
+          received_date: string
+          remaining_cost_value: number
+          remaining_selling_value: number
+          selling_price: number
+          source_type: string
+          store_id: string
+          store_name: string
+          unit_cost: number
+          variant_id: string
+          variant_name: string
         }[]
       }
       get_customer_credit: { Args: { _customer_id: string }; Returns: number }
@@ -4748,6 +4966,25 @@ export type Database = {
           supplier_name: string
           units_sold_period: number
           warehouse: string
+        }[]
+      }
+      get_item_sale_batch_allocations: {
+        Args: { p_item_id: string; p_store_id?: string }
+        Returns: {
+          allocated_at: string
+          allocated_quantity: number
+          allocation_id: string
+          batch_id: string
+          batch_number: string
+          batch_received_date: string
+          customer_name: string
+          order_date: string
+          order_id: string
+          order_number: string
+          sales_order_item_id: string
+          unit_cost: number
+          variant_id: string
+          variant_name: string
         }[]
       }
       get_ledger_account_statement: {
@@ -5024,6 +5261,14 @@ export type Database = {
         }
         Returns: string
       }
+      reassign_sale_batch_allocation: {
+        Args: {
+          p_allocation_id: string
+          p_quantity?: number
+          p_target_batch_id: string
+        }
+        Returns: Json
+      }
       receive_stock_transfer: {
         Args: { _lines: Json; _notes: string; _transfer_id: string }
         Returns: string
@@ -5031,6 +5276,10 @@ export type Database = {
       reconcile_bank_transaction: {
         Args: { p_cleared_at?: string; p_payment_id: string }
         Returns: boolean
+      }
+      restore_stock_from_allocations: {
+        Args: { p_ref_id: string; p_ref_type: string }
+        Returns: undefined
       }
       scan_operational_risks: {
         Args: Record<PropertyKey, never>
@@ -5065,6 +5314,51 @@ export type Database = {
           total_quantity: number
           updated_at: string
         }[]
+      }
+      update_payment_metadata: {
+        Args: {
+          p_description?: string
+          p_notes?: string
+          p_payment_id: string
+          p_transaction_reference?: string
+        }
+        Returns: {
+          amount: number
+          bank_account_id: string | null
+          bank_charges: number | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          card_last_four: string | null
+          cheque_date: string | null
+          cheque_number: string | null
+          cleared_at: string | null
+          created_at: string | null
+          date: string
+          description: string | null
+          id: string
+          net_amount: number | null
+          notes: string | null
+          payment_gateway: string | null
+          payment_method:
+            | Database["public"]["Enums"]["payment_method_type"]
+            | null
+          payment_status: string | null
+          reference_id: string | null
+          reference_type: string | null
+          sale_id: string | null
+          store_id: string | null
+          supplier_id: string | null
+          transaction_reference: string | null
+          type: string
+          upi_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       update_quote_status: {
         Args: { _order_id: string; _quote_status: string }
