@@ -1810,6 +1810,7 @@ export type Database = {
           round_off: number
           store_id: string | null
           supplier_id: string | null
+          supplier_order_line_id: string | null
           total_cost: number
           unit_cost: number
         }
@@ -1824,6 +1825,7 @@ export type Database = {
           round_off?: number
           store_id?: string | null
           supplier_id?: string | null
+          supplier_order_line_id?: string | null
           total_cost: number
           unit_cost: number
         }
@@ -1837,6 +1839,7 @@ export type Database = {
           round_off?: number
           store_id?: string | null
           supplier_id?: string | null
+          supplier_order_line_id?: string | null
           total_cost?: number
           unit_cost?: number
         }
@@ -1860,6 +1863,13 @@ export type Database = {
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "material_purchases_supplier_order_line_id_fkey"
+            columns: ["supplier_order_line_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_order_lines"
             referencedColumns: ["id"]
           },
         ]
@@ -2404,6 +2414,7 @@ export type Database = {
           status: string
           store_id: string | null
           supplier_id: string | null
+          supplier_order_line_id: string | null
           total_cost: number
           variant_id: string | null
         }
@@ -2425,6 +2436,7 @@ export type Database = {
           status?: string
           store_id?: string | null
           supplier_id?: string | null
+          supplier_order_line_id?: string | null
           total_cost: number
           variant_id?: string | null
         }
@@ -2445,6 +2457,7 @@ export type Database = {
           status?: string
           store_id?: string | null
           supplier_id?: string | null
+          supplier_order_line_id?: string | null
           total_cost?: number
           variant_id?: string | null
         }
@@ -2468,6 +2481,13 @@ export type Database = {
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchases_supplier_order_line_id_fkey"
+            columns: ["supplier_order_line_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_order_lines"
             referencedColumns: ["id"]
           },
           {
@@ -3861,6 +3881,143 @@ export type Database = {
           },
         ]
       }
+      supplier_order_lines: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string | null
+          line_type: string
+          material_id: string | null
+          quantity_ordered: number
+          store_id: string
+          supplier_order_id: string
+          unit_cost: number
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          line_type: string
+          material_id?: string | null
+          quantity_ordered: number
+          store_id: string
+          supplier_order_id: string
+          unit_cost?: number
+          variant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          line_type?: string
+          material_id?: string | null
+          quantity_ordered?: number
+          store_id?: string
+          supplier_order_id?: string
+          unit_cost?: number
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_order_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_order_lines_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_order_lines_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_order_lines_supplier_order_id_fkey"
+            columns: ["supplier_order_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_order_lines_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "item_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_orders: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expected_date: string | null
+          id: string
+          notes: string | null
+          order_date: string
+          order_number: string
+          status: string
+          store_id: string
+          supplier_id: string
+          supplier_reference: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          notes?: string | null
+          order_date?: string
+          order_number: string
+          status?: string
+          store_id: string
+          supplier_id: string
+          supplier_reference?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          notes?: string | null
+          order_date?: string
+          order_number?: string
+          status?: string
+          store_id?: string
+          supplier_id?: string
+          supplier_reference?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_store_access: {
         Row: {
           created_at: string
@@ -4697,6 +4854,18 @@ export type Database = {
         }
         Returns: string
       }
+      create_supplier_order: {
+        Args: {
+          p_expected_date: string
+          p_lines: Json
+          p_notes: string
+          p_order_date: string
+          p_store_id: string
+          p_supplier_id: string
+          p_supplier_reference: string
+        }
+        Returns: Json
+      }
       cron_check_briefings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -5277,6 +5446,10 @@ export type Database = {
         Args: { p_cleared_at?: string; p_payment_id: string }
         Returns: boolean
       }
+      refresh_supplier_order_receipt_status_for_order: {
+        Args: { p_order_id: string }
+        Returns: undefined
+      }
       restore_stock_from_allocations: {
         Args: { p_ref_id: string; p_ref_type: string }
         Returns: undefined
@@ -5314,6 +5487,10 @@ export type Database = {
           total_quantity: number
           updated_at: string
         }[]
+      }
+      set_supplier_order_status: {
+        Args: { p_order_id: string; p_status: string }
+        Returns: Json
       }
       update_payment_metadata: {
         Args: {
