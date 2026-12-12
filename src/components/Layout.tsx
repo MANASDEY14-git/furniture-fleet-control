@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { YearSwitcher } from '@/components/YearSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import { ReadOnlyYearBanner } from '@/components/ReadOnlyYearBanner';
+import { AppUpdateBanner } from '@/components/AppUpdateBanner';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { HelpCircle } from 'lucide-react';
@@ -42,6 +43,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {user?.email}
             </span>
           </header>
+
+          <AppUpdateBanner />
 
           {/* Main content */}
           <main className="flex-1 p-3 sm:p-4 lg:p-8">
