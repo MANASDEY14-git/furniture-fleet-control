@@ -2,6 +2,7 @@ import React from 'react';
 import { HubPage, TabOption } from '@/components/layout/HubPage';
 
 const Purchases = React.lazy(() => import('../Purchases'));
+const SupplierOrders = React.lazy(() => import('../SupplierOrders'));
 const ReorderIntelligence = React.lazy(() => import('../ReorderIntelligence'));
 const Suppliers = React.lazy(() => import('../Suppliers'));
 const SupplierLedger = React.lazy(() => import('../SupplierLedger'));
@@ -11,6 +12,11 @@ const tabs: TabOption[] = [
     id: 'purchases',
     label: 'Purchase Orders',
     component: Purchases,
+  },
+  {
+    id: 'supplier-orders',
+    label: 'Supplier Order Sheet',
+    component: SupplierOrders,
   },
   {
     id: 'reorder',

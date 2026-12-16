@@ -1,6 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { resolveSupplierOrderLineMatch } from '@/hooks/useSupplierOrderMatching';
 
 interface PurchaseOrderItem {
   item_id: string;
@@ -9,6 +10,7 @@ interface PurchaseOrderItem {
   unit_price: number;
   total_price: number;
   variant_id?: string;
+  supplier_order_line_id?: string | null;
 }
 
 interface CreatePurchaseOrderData {
@@ -26,6 +28,31 @@ export const useCreatePurchaseOrder = () => {
 
   return useMutation({
     mutationFn: async (data: CreatePurchaseOrderData) => {
+      const reservedQuantities = new Map<string, number>();
+      const matchedLineIds: (string | null)[] = [];
+
+      for (const item of data.items) {
+        let matchedLineId = item.supplier_order_line_id ?? null;
+        if (!matchedLineId) {
+          matchedLineId = await resolveSupplierOrderLineMatch({
+            storeId: data.store_id,
+            supplierId: data.supplier_id,
+            lineType: 'finished_item',
+            itemId: item.item_id,
+            variantId: item.variant_id || null,
+            quantity: item.quantity,
+            reservedQuantities,
+          });
+        }
+        if (matchedLineId) {
+          reservedQuantities.set(
+            matchedLineId,
+            (reservedQuantities.get(matchedLineId) || 0) + item.quantity,
+          );
+        }
+        matchedLineIds.push(matchedLineId);
+      }
+
       // Create individual purchase records for each item.
       // The invoice-level round off is stored once, on the first row.
       const purchasePromises = data.items.map((item, index) =>
@@ -41,7 +68,8 @@ export const useCreatePurchaseOrder = () => {
             total_cost: item.total_price,
             round_off: index === 0 ? (data.round_off || 0) : 0,
             date: data.date,
-            invoice_number: data.order_number
+            invoice_number: data.order_number,
+            supplier_order_line_id: matchedLineIds[index],
           }])
           .select()
           .single()
@@ -60,6 +88,7 @@ export const useCreatePurchaseOrder = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['purchases'] });
+      queryClient.invalidateQueries({ queryKey: ['supplier-orders'] });
       queryClient.invalidateQueries({ queryKey: ['items'] });
       queryClient.invalidateQueries({ queryKey: ['item-variants'] });
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger'] });

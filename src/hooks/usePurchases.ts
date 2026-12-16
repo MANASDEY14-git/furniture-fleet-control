@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useFinancialYear } from '@/contexts/FinancialYearContext';
+import { resolveSupplierOrderLineMatch } from '@/hooks/useSupplierOrderMatching';
 import type { Purchase, CreatePurchaseData } from '@/types';
 
 export const usePurchases = () => {
@@ -29,7 +30,7 @@ export const useCreatePurchase = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: CreatePurchaseData & { createNewItem?: boolean; itemData?: any; variant_id?: string }) => {
+    mutationFn: async (data: CreatePurchaseData & { createNewItem?: boolean; itemData?: { name: string; category_id: string; selling_price: number; brand?: string | null }; variant_id?: string; supplier_order_line_id?: string | null }) => {
       // If creating a new item, add it to inventory first
       if (data.createNewItem && data.itemData) {
         const { data: newItem, error: itemError } = await supabase
@@ -54,6 +55,19 @@ export const useCreatePurchase = () => {
         data.item_name = newItem.name;
       }
 
+      const matchedLineId = data.supplier_order_line_id ?? (
+        data.createNewItem
+          ? null
+          : await resolveSupplierOrderLineMatch({
+              storeId: data.store_id,
+              supplierId: data.supplier_id,
+              lineType: 'finished_item',
+              itemId: data.item_id,
+              variantId: data.variant_id || null,
+              quantity: data.quantity,
+            })
+      );
+
       const { data: purchase, error: purchaseError } = await supabase
         .from('purchases')
         .insert([{
@@ -65,7 +79,8 @@ export const useCreatePurchase = () => {
           invoice_number: data.invoice_number,
           quantity: data.quantity,
           total_cost: data.total_cost,
-          date: data.date
+          date: data.date,
+          supplier_order_line_id: matchedLineId,
         }])
         .select()
         .single();
@@ -79,6 +94,7 @@ export const useCreatePurchase = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['purchases'] });
+      queryClient.invalidateQueries({ queryKey: ['supplier-orders'] });
       queryClient.invalidateQueries({ queryKey: ['items'] });
       queryClient.invalidateQueries({ queryKey: ['item-variants'] });
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger'] });

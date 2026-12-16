@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useFinancialYear } from '@/contexts/FinancialYearContext';
+import { resolveSupplierOrderLineMatch } from '@/hooks/useSupplierOrderMatching';
 
 export interface MaterialPurchase {
   id: string;
@@ -36,6 +37,7 @@ export interface CreateMaterialPurchaseData {
   round_off?: number;
   invoice_number?: string;
   date: string;
+  supplier_order_line_id?: string | null;
 }
 
 export interface CreateMultipleMaterialPurchasesData {
@@ -50,6 +52,7 @@ export interface CreateMultipleMaterialPurchasesData {
     quantity: number;
     unit_cost: number;
     total_cost: number;
+    supplier_order_line_id?: string | null;
   }[];
 }
 
@@ -99,6 +102,14 @@ export const useCreateMaterialPurchase = () => {
 
   return useMutation({
     mutationFn: async (data: CreateMaterialPurchaseData & { materialName?: string }) => {
+      const matchedLineId = data.supplier_order_line_id ?? await resolveSupplierOrderLineMatch({
+        storeId: data.store_id,
+        supplierId: data.supplier_id,
+        lineType: 'material',
+        materialId: data.material_id,
+        quantity: data.quantity,
+      });
+
       const { data: purchase, error } = await supabase
         .from('material_purchases')
         .insert([{
@@ -111,6 +122,7 @@ export const useCreateMaterialPurchase = () => {
           round_off: data.round_off || 0,
           invoice_number: data.invoice_number,
           date: data.date,
+          supplier_order_line_id: matchedLineId,
         }])
         .select()
         .single();
@@ -120,6 +132,7 @@ export const useCreateMaterialPurchase = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-purchases'] });
+      queryClient.invalidateQueries({ queryKey: ['supplier-orders'] });
       queryClient.invalidateQueries({ queryKey: ['materials'] });
       queryClient.invalidateQueries({ queryKey: ['material-stock-movements'] });
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger'] });
@@ -145,6 +158,30 @@ export const useCreateMultipleMaterialPurchases = () => {
 
   return useMutation({
     mutationFn: async (data: CreateMultipleMaterialPurchasesData) => {
+      const reservedQuantities = new Map<string, number>();
+      const matchedLineIds: (string | null)[] = [];
+
+      for (const item of data.items) {
+        let matchedLineId = item.supplier_order_line_id ?? null;
+        if (!matchedLineId) {
+          matchedLineId = await resolveSupplierOrderLineMatch({
+            storeId: data.storeId,
+            supplierId: data.supplierId,
+            lineType: 'material',
+            materialId: item.material_id,
+            quantity: item.quantity,
+            reservedQuantities,
+          });
+        }
+        if (matchedLineId) {
+          reservedQuantities.set(
+            matchedLineId,
+            (reservedQuantities.get(matchedLineId) || 0) + item.quantity,
+          );
+        }
+        matchedLineIds.push(matchedLineId);
+      }
+
       const purchases = data.items.map((item, index) => ({
         material_id: item.material_id,
         supplier_id: data.supplierId || null,
@@ -155,6 +192,7 @@ export const useCreateMultipleMaterialPurchases = () => {
         round_off: index === 0 ? (data.round_off || 0) : 0,
         invoice_number: data.invoiceNumber,
         date: data.invoiceDate,
+        supplier_order_line_id: matchedLineIds[index],
       }));
 
       const { data: result, error } = await supabase
@@ -167,6 +205,7 @@ export const useCreateMultipleMaterialPurchases = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['material-purchases'] });
+      queryClient.invalidateQueries({ queryKey: ['supplier-orders'] });
       queryClient.invalidateQueries({ queryKey: ['materials'] });
       queryClient.invalidateQueries({ queryKey: ['material-stock-movements'] });
       queryClient.invalidateQueries({ queryKey: ['supplier-ledger'] });
