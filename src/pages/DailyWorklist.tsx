@@ -13,15 +13,16 @@ import {
   Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerDescription,
 } from '@/components/ui/drawer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Phone, PhoneCall, Truck, FileClock, IndianRupee, CheckCircle2, BellOff, MessageSquare } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Phone, PhoneCall, Truck, FileClock, IndianRupee, CheckCircle2, BellOff, MessageSquare, FileText } from 'lucide-react';
 import { formatCurrency } from '@/utils/currencyUtils';
 import { useFollowupWorklist, useLogFollowup, type FollowupRow, type FollowupKind } from '@/hooks/useFollowupWorklist';
 import { useStoreContext } from '@/contexts/StoreContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import PaymentRecordDialog, { type PaymentMethodDetails } from '@/components/sales/PaymentRecordDialog';
+import OrderDetailsDialog from '@/components/sales/OrderDetailsDialog';
 import { useRecordPayment } from '@/hooks/useSalePaymentStatus';
+import { useCanAccessCustomerPII } from '@/hooks/useSecureSalesOrders';
 
 const KIND_META: Record<FollowupKind, { label: string; icon: any; hint: string; emptyReason: string }> = {
   collection: {
@@ -74,10 +75,12 @@ function FollowupCard({
   row,
   onLog,
   onRecordPayment,
+  onViewOrder,
 }: {
   row: FollowupRow;
   onLog: (row: FollowupRow) => void;
   onRecordPayment?: (row: FollowupRow) => void;
+  onViewOrder: (row: FollowupRow) => void;
 }) {
   const cleanPhone = (row.customer_phone || '').replace(/\D/g, '');
   const waNumber = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
@@ -179,11 +182,14 @@ function FollowupCard({
           <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Log
         </Button>
 
-        {row.customer_id && (
-          <Button asChild variant="ghost" size="sm" className="h-8 text-xs ml-auto">
-            <Link to={`/customers/${row.customer_id}`}>Profile</Link>
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 text-xs ml-auto"
+          onClick={() => onViewOrder(row)}
+        >
+          <FileText className="mr-1 h-3.5 w-3.5" /> Order Details
+        </Button>
       </div>
     </div>
   );
@@ -195,12 +201,14 @@ export default function DailyWorklist({
   hideHeader?: boolean;
 }) {
   const isMobile = useIsMobile();
-  const { activeStoreId } = useStoreContext();
+  const { activeStoreId, accessibleStores } = useStoreContext();
   const { data: rows = [], isLoading, refetch } = useFollowupWorklist();
   const logFollowup = useLogFollowup();
   const recordPayment = useRecordPayment();
+  const { data: canAccessPII = false } = useCanAccessCustomerPII();
 
   const [active, setActive] = useState<FollowupRow | null>(null);
+  const [viewingOrder, setViewingOrder] = useState<any>(null);
   const [outcome, setOutcome] = useState('called');
   const [note, setNote] = useState('');
   const [nextDate, setNextDate] = useState('');
@@ -250,6 +258,26 @@ export default function DailyWorklist({
         },
       },
     );
+  };
+
+  const handleViewOrder = (row: FollowupRow) => {
+    setViewingOrder({
+      sale_id: row.order_id,
+      order_id: row.order_id,
+      order_number: row.order_number,
+      store_id: activeStoreId,
+      sale_date: row.order_date,
+      customer_name: row.customer_name,
+      customer_phone: row.customer_phone,
+      delivery_status: row.delivery_status || 'Pending',
+      delivery_date: row.delivery_date,
+      total_price: row.total_amount,
+      total_paid: row.collected,
+    });
+  };
+
+  const getStoreName = (storeId: string) => {
+    return accessibleStores.find((store) => store.id === storeId)?.name || 'Unknown Store';
   };
 
   const handleStartPayment = (row: FollowupRow) => {
@@ -411,6 +439,7 @@ export default function DailyWorklist({
                         row={row}
                         onLog={setActive}
                         onRecordPayment={handleStartPayment}
+                        onViewOrder={handleViewOrder}
                       />
                     ))}
                   </div>
@@ -431,6 +460,14 @@ export default function DailyWorklist({
         setPaymentDescription={setPaymentDescription}
         handleRecordPayment={handleRecordOrderPayment}
         isRecordingPayment={recordPayment.isPending}
+      />
+
+      {/* Order Details Dialog */}
+      <OrderDetailsDialog
+        viewingOrder={viewingOrder}
+        setViewingOrder={setViewingOrder}
+        getStoreName={getStoreName}
+        canAccessPII={canAccessPII}
       />
 
       {/* Log Follow-up: Drawer on Mobile, Dialog on Desktop */}
