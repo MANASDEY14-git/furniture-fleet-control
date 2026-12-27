@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Filter, Package, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,9 @@ export default function Purchases({
   const isMobile = useIsMobile();
   const { readOnly } = useYearGuard();
   const { activeStoreId, accessibleStores } = useStoreContext();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const searchFromUrl = searchParams.get('search') || '';
+  const [searchTerm, setSearchTerm] = useState(searchFromUrl);
   const [selectedSupplier, setSelectedSupplier] = useState('all');
   const [dateFilter, setDateFilter] = useState<DateFilter>('year');
   const [customDateRange, setCustomDateRange] = useState<{ from: Date; to: Date; } | null>(null);
@@ -48,6 +51,10 @@ export default function Purchases({
     isLoading,
     refetch
   } = usePurchases();
+
+  useEffect(() => {
+    setSearchTerm(searchFromUrl);
+  }, [searchFromUrl]);
   const filteredPurchases = useMemo(() => {
     return purchases.filter(purchase => {
       const matchesSearch = purchase.item_name?.toLowerCase().includes(searchTerm.toLowerCase()) || purchase.invoice_number?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -163,7 +170,7 @@ export default function Purchases({
 
         <Sheet open={fabOpen} onOpenChange={setFabOpen}>
           <SheetTrigger asChild>
-            <Button size="lg" className="fixed bottom-6 right-6 z-50 font-semibold rounded-full h-14 w-14 shadow-2xl" disabled={readOnly}>
+            <Button size="lg" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-6 z-50 h-14 w-14 rounded-full font-semibold shadow-2xl md:bottom-6" disabled={readOnly}>
               <Plus className="w-6 h-6" />
             </Button>
           </SheetTrigger>

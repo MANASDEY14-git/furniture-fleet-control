@@ -16,7 +16,7 @@ export default function MobileFloatingActionButton({
       onClick={onClick}
       size="lg"
       className={cn(
-        "fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50",
+        "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-6 h-14 w-14 rounded-full shadow-lg z-50 md:bottom-6",
         "bg-primary text-primary-foreground hover:bg-primary/90",
         "mobile-touch-target transition-all duration-200",
         "hover:scale-110 active:scale-95",

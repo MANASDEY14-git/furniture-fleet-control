@@ -30,7 +30,11 @@ export function HubPage({
   const currentTab = searchParams.get('tab') || defaultTab || tabs[0]?.id;
   
   const handleTabChange = (tabId: string) => {
-    setSearchParams({ tab: tabId }, { replace: true });
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('tab', tabId);
+      return next;
+    }, { replace: true });
   };
   
   const activeTab = tabs.find((t) => t.id === currentTab) || tabs[0];

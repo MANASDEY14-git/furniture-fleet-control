@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Package, ClipboardEdit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,12 +34,18 @@ export default function Inventory({
   onSelectLedgerItem?: (itemId: string) => void;
 }) {
   const { activeStoreId, accessibleStores } = useStoreContext();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const searchFromUrl = searchParams.get('search') || '';
+  const [searchTerm, setSearchTerm] = useState(searchFromUrl);
   const { data: categories = [] } = useCategories();
   const { data: suppliers = [] } = useSuppliers();
   const deleteItem = useDeleteItem();
   const { session } = useAuth();
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    setSearchTerm(searchFromUrl);
+  }, [searchFromUrl]);
 
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');

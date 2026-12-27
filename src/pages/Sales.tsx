@@ -18,6 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useSearchParams } from 'react-router-dom';
 
 export default function Sales({
   hideHeader = false,
@@ -30,8 +31,10 @@ export default function Sales({
 }) {
   const isMobile = useIsMobile();
   const { activeStoreId, accessibleStores } = useStoreContext();
+  const [searchParams] = useSearchParams();
+  const searchFromUrl = searchParams.get('search') || '';
   const [selectedSupplier, setSelectedSupplier] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchFromUrl);
   const [viewingOrder, setViewingOrder] = useState<any>(null);
   const [recordingPayment, setRecordingPayment] = useState<any>(null);
   const [paymentAmount, setPaymentAmount] = useState('');
@@ -43,6 +46,10 @@ export default function Sales({
   useEffect(() => {
     setDocumentType(defaultDocumentType);
   }, [defaultDocumentType]);
+
+  useEffect(() => {
+    setSearchTerm(searchFromUrl);
+  }, [searchFromUrl]);
 
   // Use computed sale payment status that works with secure orders
   const { data: salePaymentStatus = [], isLoading: ordersLoading, refetch: refetchSalePaymentStatus } = useComputedSalePaymentStatus(activeStoreId === 'all' ? undefined : activeStoreId, documentType);

@@ -29,7 +29,7 @@ export function AssistantBubble() {
       {isOpen && <AssistantChat storeId={storeId} onClose={() => setIsOpen(false)} />}
       <Button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-4 right-4 sm:right-6 z-50 h-12 w-12 rounded-full shadow-lg hover:shadow-xl transition-all"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 h-12 w-12 rounded-full shadow-lg transition-all hover:shadow-xl md:bottom-4 md:right-6"
         size="icon"
       >
         <MessageCircle className="w-5 h-5" />

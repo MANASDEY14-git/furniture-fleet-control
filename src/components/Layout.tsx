@@ -5,6 +5,8 @@ import { YearSwitcher } from '@/components/YearSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import { ReadOnlyYearBanner } from '@/components/ReadOnlyYearBanner';
 import { AppUpdateBanner } from '@/components/AppUpdateBanner';
+import { GlobalSearch } from '@/components/layout/GlobalSearch';
+import { MobileBottomNavigation } from '@/components/layout/MobileBottomNavigation';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { HelpCircle } from 'lucide-react';
@@ -20,7 +22,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
           <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background shadow-sm px-4">
-            <SidebarTrigger className="text-muted-foreground hover:text-foreground hover:bg-accent" />
+            <SidebarTrigger className="hidden text-muted-foreground hover:text-foreground hover:bg-accent md:flex" />
+
+            <GlobalSearch />
             
             <div className="flex-1" />
 
@@ -47,7 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <AppUpdateBanner />
 
           {/* Main content */}
-          <main className="flex-1 p-3 sm:p-4 lg:p-8">
+          <main className="flex-1 p-3 pb-24 sm:p-4 sm:pb-24 lg:p-8 lg:pb-8">
             <div className="bg-card text-card-foreground rounded-2xl shadow-md p-4 sm:p-6 lg:p-8 min-h-full">
               <ReadOnlyYearBanner />
               {children}
@@ -55,6 +59,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <MobileBottomNavigation />
     </SidebarProvider>
   );
 }
