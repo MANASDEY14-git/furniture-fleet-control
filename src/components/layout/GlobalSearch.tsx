@@ -135,114 +135,112 @@ function GlobalSearchResults({
     accessibleStores.find((store) => store.id === storeId)?.name;
 
   return (
-    <CommandList className="max-h-[min(60vh,28rem)]">
-      {isLoading ? (
-        <div className="px-4 py-8 text-center text-sm text-muted-foreground" role="status">
-          Searching your records…
-        </div>
-      ) : hasResults ? (
-        <>
-          {customers.length > 0 && (
-            <CommandGroup heading="Customers">
-              {customers.map((customer) => (
-                <CommandItem
-                  key={customer.id}
-                  value={`${customer.name} ${customer.phone || ''}`}
-                  onSelect={() => onChoose(`/customers/${customer.id}`)}
-                  className="min-h-12"
-                >
-                  <UserRound className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{customer.name}</span>
-                  <span className="ml-2 truncate text-xs text-muted-foreground">{customer.phone || 'Customer'}</span>
-                  {activeStoreId === 'all' && storeName(customer.store_id) && (
-                    <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
-                      {storeName(customer.store_id)}
-                    </span>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
-
-          {orderResults.length > 0 && (
-            <CommandGroup heading="Sales orders">
-              {orderResults.map((order) => (
-                <CommandItem
-                  key={order.id}
-                  value={`${order.order_number} ${order.customer_name || ''} ${order.customer_phone || ''}`}
-                  onSelect={() => onChoose(`/sales?tab=orders&search=${encodeURIComponent(order.order_number)}`)}
-                  className="min-h-12"
-                >
-                  <ShoppingCart className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{order.order_number}</span>
-                  <span className="ml-2 truncate text-xs text-muted-foreground">
-                    {order.customer_name || 'Sales order'}
+    isLoading ? (
+      <div className="px-4 py-8 text-center text-sm text-muted-foreground" role="status">
+        Searching your records…
+      </div>
+    ) : hasResults ? (
+      <>
+        {customers.length > 0 && (
+          <CommandGroup heading="Customers">
+            {customers.map((customer) => (
+              <CommandItem
+                key={customer.id}
+                value={`${customer.name} ${customer.phone || ''}`}
+                onSelect={() => onChoose(`/customers/${customer.id}`)}
+                className="min-h-12"
+              >
+                <UserRound className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate font-medium">{customer.name}</span>
+                <span className="ml-2 truncate text-xs text-muted-foreground">{customer.phone || 'Customer'}</span>
+                {activeStoreId === 'all' && storeName(customer.store_id) && (
+                  <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
+                    {storeName(customer.store_id)}
                   </span>
-                  {activeStoreId === 'all' && storeName(order.store_id) && (
-                    <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
-                      {storeName(order.store_id)}
-                    </span>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
+                )}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
 
-          {items.length > 0 && (
-            <CommandGroup heading="Furniture & stock">
-              {items.map((item) => (
-                <CommandItem
-                  key={item.id}
-                  value={`${item.name} ${item.brand || ''}`}
-                  onSelect={() => onChoose(`/inventory?tab=stock&search=${encodeURIComponent(item.name)}`)}
-                  className="min-h-12"
-                >
-                  <Package className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
-                  <span className="ml-2 shrink-0 text-xs text-muted-foreground">
-                    {Number(item.quantity_available || 0)} in stock
+        {orderResults.length > 0 && (
+          <CommandGroup heading="Sales orders">
+            {orderResults.map((order) => (
+              <CommandItem
+                key={order.id}
+                value={`${order.order_number} ${order.customer_name || ''} ${order.customer_phone || ''}`}
+                onSelect={() => onChoose(`/sales?tab=orders&search=${encodeURIComponent(order.order_number)}`)}
+                className="min-h-12"
+              >
+                <ShoppingCart className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate font-medium">{order.order_number}</span>
+                <span className="ml-2 truncate text-xs text-muted-foreground">
+                  {order.customer_name || 'Sales order'}
+                </span>
+                {activeStoreId === 'all' && storeName(order.store_id) && (
+                  <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
+                    {storeName(order.store_id)}
                   </span>
-                  {activeStoreId === 'all' && storeName(item.store_id) && (
-                    <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
-                      {storeName(item.store_id)}
-                    </span>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
+                )}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
 
-          {purchases.length > 0 && (
-            <CommandGroup heading="Purchase bills">
-              {purchases.map((purchase) => (
-                <CommandItem
-                  key={purchase.id}
-                  value={`${purchase.invoice_number || ''} ${purchase.item_name}`}
-                  onSelect={() => {
-                    const purchaseSearch = purchase.invoice_number || purchase.item_name;
-                    onChoose(`/purchasing?tab=purchases&search=${encodeURIComponent(purchaseSearch)}`);
-                  }}
-                  className="min-h-12"
-                >
-                  <FileText className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {purchase.invoice_number || 'Purchase bill'}
+        {items.length > 0 && (
+          <CommandGroup heading="Furniture & stock">
+            {items.map((item) => (
+              <CommandItem
+                key={item.id}
+                value={`${item.name} ${item.brand || ''}`}
+                onSelect={() => onChoose(`/inventory?tab=stock&search=${encodeURIComponent(item.name)}`)}
+                className="min-h-12"
+              >
+                <Package className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+                <span className="ml-2 shrink-0 text-xs text-muted-foreground">
+                  {Number(item.quantity_available || 0)} in stock
+                </span>
+                {activeStoreId === 'all' && storeName(item.store_id) && (
+                  <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
+                    {storeName(item.store_id)}
                   </span>
-                  <span className="ml-2 truncate text-xs text-muted-foreground">{purchase.item_name}</span>
-                  {activeStoreId === 'all' && storeName(purchase.store_id) && (
-                    <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
-                      {storeName(purchase.store_id)}
-                    </span>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
-        </>
-      ) : (
-        <CommandEmpty>{hasError ? 'Some records could not be searched. Try again.' : 'No matching customers, orders, stock, or purchase bills.'}</CommandEmpty>
-      )}
-    </CommandList>
+                )}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+
+        {purchases.length > 0 && (
+          <CommandGroup heading="Purchase bills">
+            {purchases.map((purchase) => (
+              <CommandItem
+                key={purchase.id}
+                value={`${purchase.invoice_number || ''} ${purchase.item_name}`}
+                onSelect={() => {
+                  const purchaseSearch = purchase.invoice_number || purchase.item_name;
+                  onChoose(`/purchasing?tab=purchases&search=${encodeURIComponent(purchaseSearch)}`);
+                }}
+                className="min-h-12"
+              >
+                <FileText className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {purchase.invoice_number || 'Purchase bill'}
+                </span>
+                <span className="ml-2 truncate text-xs text-muted-foreground">{purchase.item_name}</span>
+                {activeStoreId === 'all' && storeName(purchase.store_id) && (
+                  <span className="ml-2 hidden max-w-24 truncate text-xs text-muted-foreground sm:inline">
+                    {storeName(purchase.store_id)}
+                  </span>
+                )}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+      </>
+    ) : (
+      <CommandEmpty>{hasError ? 'Some records could not be searched. Try again.' : 'No matching customers, orders, stock, or purchase bills.'}</CommandEmpty>
+    )
   );
 }
 
@@ -311,13 +309,15 @@ export function GlobalSearch() {
           placeholder="Search by customer, phone, order, bill, or furniture…"
           className="pr-12"
         />
-        {query.trim().length < 2 ? (
-          <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Type at least 2 characters to search your records.
-          </div>
-        ) : (
-          <GlobalSearchResults query={query} onChoose={handleChoose} />
-        )}
+        <CommandList className="max-h-[min(60vh,28rem)]">
+          {query.trim().length < 2 ? (
+            <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+              Type at least 2 characters to search your records.
+            </div>
+          ) : (
+            <GlobalSearchResults query={query} onChoose={handleChoose} />
+          )}
+        </CommandList>
       </CommandDialog>
     </>
   );
