@@ -95,7 +95,7 @@ function VariantSelect({
         onChange(val, selected?.cost_price);
       }}
     >
-      <SelectTrigger className="h-9">
+      <SelectTrigger className="h-11 md:h-9">
         <SelectValue placeholder="Select variant" />
       </SelectTrigger>
       <SelectContent>
@@ -357,7 +357,7 @@ export function SupplierOrderFormDialog({
                           })
                         }
                       >
-                        <SelectTrigger className="h-9">
+                        <SelectTrigger className="h-11 md:h-9">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -383,7 +383,7 @@ export function SupplierOrderFormDialog({
                             });
                           }}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-11 md:h-9">
                             <SelectValue placeholder="Select item" />
                           </SelectTrigger>
                           <SelectContent>
@@ -405,7 +405,7 @@ export function SupplierOrderFormDialog({
                             });
                           }}
                         >
-                          <SelectTrigger className="h-9">
+                          <SelectTrigger className="h-11 md:h-9">
                             <SelectValue placeholder="Select material" />
                           </SelectTrigger>
                           <SelectContent>
@@ -446,7 +446,7 @@ export function SupplierOrderFormDialog({
                         type="number"
                         min="0.01"
                         step="any"
-                        className="h-9"
+                        className="h-11 md:h-9"
                         value={line.quantity_ordered}
                         onChange={(e) =>
                           updateLine(line.key, { quantity_ordered: e.target.value })
@@ -460,7 +460,7 @@ export function SupplierOrderFormDialog({
                         type="number"
                         min="0"
                         step="any"
-                        className="h-9"
+                        className="h-11 md:h-9"
                         value={line.unit_cost}
                         onChange={(e) => updateLine(line.key, { unit_cost: e.target.value })}
                       />

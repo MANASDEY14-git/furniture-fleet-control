@@ -579,18 +579,18 @@ export default function Payments({
                       </div>
 
                       {/* Financial 3-column breakdown */}
-                      <div className="grid grid-cols-3 gap-2 p-2 bg-slate-900/60 rounded-lg text-center text-xs">
-                        <div>
+                      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 p-2 bg-slate-900/60 rounded-lg text-center text-xs">
+                        <div className="min-w-0">
                           <p className="text-[10px] text-blue-300">Total</p>
-                          <p className="font-semibold text-cyan-300 truncate">{formatCurrency(sale.total_price)}</p>
+                          <p className="font-semibold text-cyan-300 tabular-nums text-[11px] sm:text-xs break-words leading-tight">{formatCurrency(sale.total_price)}</p>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] text-blue-300">Paid</p>
-                          <p className="font-semibold text-green-400 truncate">{formatCurrency(sale.total_paid)}</p>
+                          <p className="font-semibold text-green-400 tabular-nums text-[11px] sm:text-xs break-words leading-tight">{formatCurrency(sale.total_paid)}</p>
                         </div>
-                        <div>
+                        <div className="min-w-0 px-1">
                           <p className="text-[10px] text-blue-300">Progress</p>
-                          <p className="font-semibold text-blue-200">{pctPaid}%</p>
+                          <p className="font-semibold text-blue-200 tabular-nums text-[11px] sm:text-xs leading-tight">{pctPaid}%</p>
                         </div>
                       </div>
 
@@ -603,7 +603,7 @@ export default function Payments({
                       <div className="pt-2 border-t border-blue-500/20 space-y-2">
                         {sale.customer_phone && (
                           <div className="grid grid-cols-2 gap-2">
-                            <Button size="sm" variant="outline" asChild className="h-8 text-xs border-blue-500/30 text-blue-200 hover:bg-blue-500/10">
+                            <Button size="sm" variant="outline" asChild className="h-11 text-xs border-blue-500/30 text-blue-200 hover:bg-blue-500/10">
                               <a href={`tel:${sale.customer_phone}`} className="flex items-center justify-center gap-1">
                                 <Phone className="w-3.5 h-3.5 text-cyan-400" /> Call
                               </a>
@@ -612,7 +612,7 @@ export default function Payments({
                               size="sm"
                               variant="outline"
                               asChild
-                              className="h-8 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                              className="h-11 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
                             >
                               <a
                                 href={`https://wa.me/${waNumber}?text=${waMessage}`}
@@ -628,7 +628,7 @@ export default function Payments({
 
                         <Button
                           size="sm"
-                          className="w-full cyber-button text-xs font-semibold h-9"
+                          className="w-full cyber-button text-xs font-semibold h-11"
                           onClick={() => {
                             setRecordingPayment(sale);
                             setPaymentAmount(sale.balance_due.toString());
@@ -717,11 +717,11 @@ export default function Payments({
       {selectedPayment && (
         isMobile ? (
           <Drawer open={!!selectedPayment} onOpenChange={() => setSelectedPayment(null)}>
-            <DrawerContent className="futuristic-card">
+            <DrawerContent className="futuristic-card max-h-[85dvh] flex flex-col">
               <DrawerHeader>
                 <DrawerTitle className="text-cyan-300">Transaction Details</DrawerTitle>
               </DrawerHeader>
-              <div className="p-4 space-y-3">
+              <div className="p-4 space-y-3 overflow-y-auto flex-1">
                 <div className="flex justify-between">
                   <span className="text-blue-200 font-medium">Type:</span>
                   <span className="text-blue-100">{selectedPayment.type}</span>
@@ -954,7 +954,7 @@ export default function Payments({
   if (isMobile) {
     return (
       <PullToRefresh onRefresh={handleRefresh}>
-        <div className="p-4 pb-20">{pageContent}</div>
+        <div className={hideHeader ? 'pb-20' : 'p-4 pb-20'}>{pageContent}</div>
       </PullToRefresh>
     );
   }

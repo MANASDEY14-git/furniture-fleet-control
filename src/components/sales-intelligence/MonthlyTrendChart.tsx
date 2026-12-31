@@ -61,7 +61,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
             <Button
               variant={timeframe === 'Month' ? 'default' : 'ghost'}
               size="sm"
-              className="h-7 text-xs px-2.5"
+              className="h-10 sm:h-7 text-xs px-2.5"
               onClick={() => setTimeframe('Month')}
             >
               Month
@@ -69,7 +69,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
             <Button
               variant={timeframe === 'Quarter' ? 'default' : 'ghost'}
               size="sm"
-              className="h-7 text-xs px-2.5"
+              className="h-10 sm:h-7 text-xs px-2.5"
               onClick={() => setTimeframe('Quarter')}
             >
               Quarter
@@ -77,7 +77,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
             <Button
               variant={timeframe === 'Year' ? 'default' : 'ghost'}
               size="sm"
-              className="h-7 text-xs px-2.5"
+              className="h-10 sm:h-7 text-xs px-2.5"
               onClick={() => setTimeframe('Year')}
             >
               Year
@@ -90,7 +90,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
           <Button
             variant={metric === 'revenue' ? 'secondary' : 'outline'}
             size="sm"
-            className="h-7 text-xs border-border/60"
+            className="h-10 sm:h-7 text-xs border-border/60"
             onClick={() => setMetric('revenue')}
           >
             Revenue
@@ -98,7 +98,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
           <Button
             variant={metric === 'profit' ? 'secondary' : 'outline'}
             size="sm"
-            className="h-7 text-xs border-border/60"
+            className="h-10 sm:h-7 text-xs border-border/60"
             onClick={() => setMetric('profit')}
           >
             Gross Profit
@@ -106,7 +106,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
           <Button
             variant={metric === 'orders' ? 'secondary' : 'outline'}
             size="sm"
-            className="h-7 text-xs border-border/60"
+            className="h-10 sm:h-7 text-xs border-border/60"
             onClick={() => setMetric('orders')}
           >
             Orders Closed
@@ -114,7 +114,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
           <Button
             variant={metric === 'aov' ? 'secondary' : 'outline'}
             size="sm"
-            className="h-7 text-xs border-border/60"
+            className="h-10 sm:h-7 text-xs border-border/60"
             onClick={() => setMetric('aov')}
           >
             Average Order Value
@@ -122,7 +122,7 @@ export function MonthlyTrendChart({ data = [] }: MonthlyTrendChartProps) {
           <Button
             variant={metric === 'conversion' ? 'secondary' : 'outline'}
             size="sm"
-            className="h-7 text-xs border-border/60"
+            className="h-10 sm:h-7 text-xs border-border/60"
             onClick={() => setMetric('conversion')}
           >
             Conversion Rate

@@ -23,7 +23,9 @@ export function AssistantChat({ storeId, onClose }: AssistantChatProps) {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia('(pointer: fine)').matches) {
+      inputRef.current?.focus();
+    }
   }, []);
 
   const handleSend = () => {
@@ -41,7 +43,7 @@ export function AssistantChat({ storeId, onClose }: AssistantChatProps) {
   };
 
   return (
-    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[500px] bg-background border border-border rounded-2xl shadow-2xl flex flex-col z-50 overflow-hidden">
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(500px,calc(100dvh-7rem-env(safe-area-inset-bottom)))] bg-background border border-border rounded-2xl shadow-2xl flex flex-col z-50 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
         <div className="flex items-center gap-2">

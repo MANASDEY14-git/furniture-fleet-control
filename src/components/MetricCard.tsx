@@ -23,7 +23,7 @@ export default function MetricCard({ title, value, icon, description, trend }: M
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold text-foreground mb-2">{value}</div>
+        <div className="text-2xl sm:text-3xl font-bold tabular-nums break-words text-foreground mb-2">{value}</div>
         {description ? (
           <p className="text-xs text-muted-foreground">
             {description}

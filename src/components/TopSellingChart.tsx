@@ -2,7 +2,8 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCurrency } from '@/utils/currencyUtils';
+import { formatCurrency, formatCurrencyShort } from '@/utils/currencyUtils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { TopSellingItem } from '@/types';
 
 interface TopSellingChartProps {
@@ -10,6 +11,13 @@ interface TopSellingChartProps {
 }
 
 export default function TopSellingChart({ data = [] }: TopSellingChartProps) {
+  const isMobile = useIsMobile();
+
+  const formatCategoryLabel = (value: string) => {
+    const maxLen = isMobile ? 11 : 18;
+    return value.length > maxLen ? `${value.slice(0, maxLen - 1)}…` : value;
+  };
+
   return (
     <Card className="futuristic-card">
       <CardHeader>
@@ -17,18 +25,19 @@ export default function TopSellingChart({ data = [] }: TopSellingChartProps) {
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={data} layout="horizontal">
+          <BarChart data={data} layout="vertical">
             <CartesianGrid strokeDasharray="3 3" stroke="#1e40af" />
             <XAxis 
               type="number" 
-              tickFormatter={formatCurrency}
-              tick={{ fill: '#60a5fa' }}
+              tickFormatter={formatCurrencyShort}
+              tick={{ fontSize: 11, fill: '#60a5fa' }}
             />
             <YAxis 
               type="category" 
               dataKey="name" 
-              width={120}
-              tick={{ fontSize: 12, fill: '#60a5fa' }}
+              width={isMobile ? 88 : 120}
+              tickFormatter={formatCategoryLabel}
+              tick={{ fontSize: isMobile ? 11 : 12, fill: '#60a5fa' }}
             />
             <Tooltip 
               formatter={(value: number) => [formatCurrency(value), 'Revenue']}

@@ -31,7 +31,7 @@ export default function DeliveryTabs({ activeTab, onTabChange, counts }: Deliver
             key={tab.value}
             value={tab.value}
             className={cn(
-              "flex items-center gap-1.5 py-2 px-2 text-xs sm:text-sm data-[state=active]:shadow-md transition-all",
+              "flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 h-auto py-1.5 px-1 sm:px-2 text-[11px] sm:text-sm data-[state=active]:shadow-md transition-all",
               "data-[state=active]:bg-background"
             )}
           >
@@ -40,7 +40,7 @@ export default function DeliveryTabs({ activeTab, onTabChange, counts }: Deliver
             <Badge 
               variant="secondary" 
               className={cn(
-                "ml-auto h-5 min-w-5 px-1.5 text-[10px]",
+                "sm:ml-auto h-5 min-w-5 px-1.5 text-[10px]",
                 activeTab === tab.value && tab.color,
                 activeTab === tab.value && "text-white"
               )}

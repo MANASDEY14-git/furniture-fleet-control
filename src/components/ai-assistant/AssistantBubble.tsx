@@ -31,6 +31,7 @@ export function AssistantBubble() {
         onClick={() => setIsOpen(!isOpen)}
         className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 h-12 w-12 rounded-full shadow-lg transition-all hover:shadow-xl md:bottom-4 md:right-6"
         size="icon"
+        aria-label="Open ERP Assistant"
       >
         <MessageCircle className="w-5 h-5" />
       </Button>

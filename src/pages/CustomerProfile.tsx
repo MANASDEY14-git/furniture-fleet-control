@@ -48,7 +48,7 @@ export default function CustomerProfile() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold glow-text text-cyan-400">{customer.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold glow-text text-cyan-400 break-words">{customer.name}</h1>
           <p className="text-muted-foreground">Customer Profile</p>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function CustomerProfile() {
 
       {/* Tabs Layout */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-3 bg-muted/30 p-1 mb-6">
+        <TabsList className="w-full flex overflow-x-auto whitespace-nowrap justify-start h-auto sm:grid sm:grid-cols-3 bg-muted/30 p-1 mb-6">
           <TabsTrigger value="overview" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-400">
             <User className="w-4 h-4 mr-2" /> Overview
           </TabsTrigger>

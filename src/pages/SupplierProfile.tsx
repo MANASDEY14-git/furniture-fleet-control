@@ -104,11 +104,11 @@ export default function SupplierProfile() {
         <>
           {/* Supplier Details */}
           <Card className="futuristic-card">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <CardTitle className="text-cyan-300 glow-text">
                 {selectedSupplierData.name}
               </CardTitle>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button 
                   onClick={() => exportStatement('csv')}
                   className="cyber-button text-white font-semibold"

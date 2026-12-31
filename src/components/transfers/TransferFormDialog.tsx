@@ -120,7 +120,7 @@ export function TransferFormDialog() {
             </Select>
           </div>
           <div className="space-y-2"><Label>Reason</Label><Input value={reason} onChange={(event) => setReason(event.target.value)} /></div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-2"><Label>Dispatch date</Label><Input type="date" value={plannedDate} onChange={(event) => setPlannedDate(event.target.value)} /></div>
             <div className="space-y-2"><Label>Expected arrival</Label><Input type="date" value={expectedDate} onChange={(event) => setExpectedDate(event.target.value)} /></div>
           </div>
@@ -145,9 +145,9 @@ export function TransferFormDialog() {
         </div>
 
         <div className="space-y-2"><Label>Batch notes</Label><Textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Handling instructions or internal notes" /></div>
-        <DialogFooter className="items-center justify-between sm:justify-between">
+        <DialogFooter className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold">Batch value {formatCurrency(total)}</p>
-          <div className="flex gap-2">
+          <div className="flex w-full sm:w-auto flex-wrap gap-2">
             <Button
               type="button"
               variant="outline"

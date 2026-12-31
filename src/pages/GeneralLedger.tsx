@@ -240,20 +240,20 @@ export default function GeneralLedger() {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={(val: any) => setActiveTab(val)}>
-        <TabsList className="bg-slate-900 border border-blue-500/30 p-1">
-          <TabsTrigger value="trial-balance" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
+        <TabsList className="bg-slate-900 border border-blue-500/30 p-1 w-full overflow-x-auto justify-start flex-nowrap h-auto sm:w-auto sm:inline-flex">
+          <TabsTrigger value="trial-balance" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300 whitespace-nowrap shrink-0">
             <Layers className="w-4 h-4 mr-2" />
             Trial Balance
           </TabsTrigger>
-          <TabsTrigger value="day-book" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
+          <TabsTrigger value="day-book" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300 whitespace-nowrap shrink-0">
             <BookOpen className="w-4 h-4 mr-2" />
             Day Book (Vouchers)
           </TabsTrigger>
-          <TabsTrigger value="chart-of-accounts" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
+          <TabsTrigger value="chart-of-accounts" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300 whitespace-nowrap shrink-0">
             <Layers className="w-4 h-4 mr-2" />
             Chart of Accounts Tree
           </TabsTrigger>
-          <TabsTrigger value="ledger-statement" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300">
+          <TabsTrigger value="ledger-statement" className="data-[state=active]:bg-cyan-950 data-[state=active]:text-cyan-300 whitespace-nowrap shrink-0">
             <BookOpen className="w-4 h-4 mr-2" />
             Ledger Account Statement
           </TabsTrigger>
@@ -268,8 +268,8 @@ export default function GeneralLedger() {
                   Trial Balance as on {new Date().toLocaleDateString('en-GB')}
                 </CardTitle>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative w-48 sm:w-64">
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <div className="relative w-full sm:w-48 md:w-64">
                     <Search className="w-4 h-4 absolute left-2.5 top-2.5 text-blue-400" />
                     <Input
                       placeholder="Search account code/name..."
@@ -280,7 +280,7 @@ export default function GeneralLedger() {
                   </div>
 
                   <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="w-36 bg-slate-900/80 border-blue-500/30 text-xs h-9 text-blue-100">
+                    <SelectTrigger className="w-full sm:w-36 bg-slate-900/80 border-blue-500/30 text-xs h-9 text-blue-100">
                       <SelectValue placeholder="All Types" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-blue-500/40">
@@ -398,16 +398,26 @@ export default function GeneralLedger() {
                     {/* Double-Entry Lines */}
                     <div className="space-y-1">
                       {entry.journal_entry_lines?.map((line, lIdx) => (
-                        <div key={lIdx} className="grid grid-cols-12 text-xs py-1 px-2 rounded bg-slate-800/40 items-center">
-                          <div className="col-span-6 font-medium text-blue-100 flex items-center gap-2">
-                            <span className="font-mono text-blue-400 text-[10px]">{line.account?.code}</span>
+                        <div key={lIdx} className="flex flex-col sm:grid sm:grid-cols-12 gap-1 text-xs py-1.5 sm:py-1 px-2 rounded bg-slate-800/40 sm:items-center">
+                          <div className="sm:col-span-6 font-medium text-blue-100 flex items-center gap-2">
+                            <span className="font-mono text-blue-400 text-[10px] shrink-0">{line.account?.code}</span>
                             <span>{line.account?.name || 'Account'}</span>
                           </div>
-                          <div className="col-span-3 text-right font-semibold text-green-400">
-                            {line.debit_amount > 0 ? `Dr ${formatCurrency(line.debit_amount)}` : ''}
-                          </div>
-                          <div className="col-span-3 text-right font-semibold text-red-400">
-                            {line.credit_amount > 0 ? `Cr ${formatCurrency(line.credit_amount)}` : ''}
+                          <div className="flex sm:contents justify-end gap-3">
+                            {line.debit_amount > 0 ? (
+                              <div className="sm:col-span-3 sm:text-right font-semibold text-green-400 tabular-nums whitespace-nowrap">
+                                {`Dr ${formatCurrency(line.debit_amount)}`}
+                              </div>
+                            ) : (
+                              <div className="hidden sm:block sm:col-span-3" />
+                            )}
+                            {line.credit_amount > 0 ? (
+                              <div className="sm:col-span-3 sm:text-right font-semibold text-red-400 tabular-nums whitespace-nowrap">
+                                {`Cr ${formatCurrency(line.credit_amount)}`}
+                              </div>
+                            ) : (
+                              <div className="hidden sm:block sm:col-span-3" />
+                            )}
                           </div>
                         </div>
                       ))}

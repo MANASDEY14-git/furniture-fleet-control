@@ -248,7 +248,7 @@ export function ReceiveSupplierOrderDialog({
                         min="0"
                         max={line.quantity_outstanding}
                         step="any"
-                        className="h-9"
+                        className="h-11 md:h-9"
                         value={state.quantity}
                         onChange={(e) =>
                           updateLine(line.id, { quantity: e.target.value })
@@ -262,7 +262,7 @@ export function ReceiveSupplierOrderDialog({
                         type="number"
                         min="0"
                         step="any"
-                        className="h-9"
+                        className="h-11 md:h-9"
                         value={state.unitCost}
                         onChange={(e) =>
                           updateLine(line.id, { unitCost: e.target.value })

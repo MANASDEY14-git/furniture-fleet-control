@@ -147,7 +147,7 @@ function FollowupCard({
       {/* Action Buttons */}
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
         {row.customer_phone && (
-          <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+          <Button asChild variant="outline" size="sm" className="h-10 sm:h-8 text-xs">
             <a href={`tel:${row.customer_phone}`}>
               <Phone className="mr-1 h-3.5 w-3.5" /> Call
             </a>
@@ -159,7 +159,7 @@ function FollowupCard({
             asChild
             variant="outline"
             size="sm"
-            className="h-8 text-xs border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+            className="h-10 sm:h-8 text-xs border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
           >
             <a href={`https://wa.me/${waNumber}?text=${waMessage}`} target="_blank" rel="noopener noreferrer">
               <MessageSquare className="mr-1 h-3.5 w-3.5" /> WhatsApp
@@ -171,21 +171,21 @@ function FollowupCard({
           <Button
             size="sm"
             variant="outline"
-            className="h-8 text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+            className="h-10 sm:h-8 text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
             onClick={() => onRecordPayment(row)}
           >
             <IndianRupee className="mr-1 h-3 w-3" /> Collect
           </Button>
         )}
 
-        <Button size="sm" onClick={() => onLog(row)} className="h-8 text-xs">
+        <Button size="sm" onClick={() => onLog(row)} className="h-10 sm:h-8 text-xs">
           <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Log
         </Button>
 
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 text-xs ml-auto"
+          className="h-10 sm:h-8 text-xs sm:ml-auto"
           onClick={() => onViewOrder(row)}
         >
           <FileText className="mr-1 h-3.5 w-3.5" /> Order Details

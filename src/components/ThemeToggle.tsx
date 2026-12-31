@@ -21,10 +21,11 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="px-3 py-1 rounded-md border border-muted-foreground hover:bg-muted transition-colors"
+      className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-md border border-muted-foreground hover:bg-muted transition-colors sm:px-3 sm:py-1"
       aria-label="Toggle theme"
     >
-      {currentTheme === 'dark' ? '🌙 Dark' : '☀️ Light'}
+      <span aria-hidden="true">{currentTheme === 'dark' ? '🌙' : '☀️'}</span>
+      <span className="hidden sm:inline sm:ml-1">{currentTheme === 'dark' ? 'Dark' : 'Light'}</span>
     </button>
   );
 }

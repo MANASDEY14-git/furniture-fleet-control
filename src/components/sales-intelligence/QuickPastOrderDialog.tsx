@@ -80,7 +80,7 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-6 space-y-4">
+      <DialogContent className="max-w-xl max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold flex items-center gap-2">
             <Calendar className="h-5 w-5 text-primary" /> Enter Historical Past Order Data
@@ -92,7 +92,7 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
 
         <form onSubmit={handleSavePastOrder} className="space-y-4 text-xs">
           {/* Order Date & Store */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="font-semibold">Order Date (Past Month/Year) *</Label>
               <Input
@@ -100,14 +100,14 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
                 value={date}
                 onChange={e => setDate(e.target.value)}
                 required
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
               <Label className="font-semibold">Branch / Store *</Label>
               <Select value={storeId} onValueChange={setStoreId}>
-                <SelectTrigger className="h-9 text-xs border-border/60">
+                <SelectTrigger className="h-11 sm:h-9 text-xs border-border/60">
                   <SelectValue placeholder="Select Branch" />
                 </SelectTrigger>
                 <SelectContent>
@@ -120,21 +120,21 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
           </div>
 
           {/* Customer & Category */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="font-semibold">Customer Name</Label>
               <Input
                 placeholder="e.g. Verma Villa / Corporate Client"
                 value={customerName}
                 onChange={e => setCustomerName(e.target.value)}
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
               <Label className="font-semibold">Product Category</Label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="h-9 text-xs border-border/60">
+                <SelectTrigger className="h-11 sm:h-9 text-xs border-border/60">
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -147,14 +147,14 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
           </div>
 
           {/* Item Name & Quantity */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-2 space-y-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2 space-y-1.5">
               <Label className="font-semibold">Item Name / Description</Label>
               <Input
                 placeholder="e.g. Chesterfield 3-Seater Sofa"
                 value={itemName}
                 onChange={e => setItemName(e.target.value)}
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
 
@@ -165,20 +165,20 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
                 min="1"
                 value={quantity}
                 onChange={e => setQuantity(Number(e.target.value))}
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
           </div>
 
           {/* Price & Discount */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="font-semibold">Unit Price (₹)</Label>
               <Input
                 type="number"
                 value={unitPrice}
                 onChange={e => setUnitPrice(Number(e.target.value))}
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
 
@@ -190,7 +190,7 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
                 max="50"
                 value={discountPct}
                 onChange={e => setDiscountPct(Number(e.target.value))}
-                className="h-9 text-xs"
+                className="h-11 sm:h-9 text-xs"
               />
             </div>
           </div>
@@ -209,7 +209,7 @@ export function QuickPastOrderDialog({ open, onOpenChange, onSuccessRefresh }: Q
               placeholder="e.g. Rahul Sharma, Amit Verma (comma separated for 2 reps)"
               value={salespeople}
               onChange={e => setSalespeople(e.target.value)}
-              className="h-9 text-xs"
+              className="h-11 sm:h-9 text-xs"
             />
             {salespeople.includes(',') && (
               <p className="text-[11px] text-purple-600 dark:text-purple-400 font-medium">

@@ -56,11 +56,11 @@ export default function InventorySupplier() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
           <Package className="w-8 h-8 text-cyan-400" />
           <div>
-            <h1 className="text-3xl font-bold glow-text">Inventory by Supplier</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold glow-text">Inventory by Supplier</h1>
             <p className="text-blue-300">View inventory organized by supplier</p>
           </div>
         </div>

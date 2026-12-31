@@ -83,7 +83,7 @@ export default function Reports() {
   if (metricsLoading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BarChart3 className="w-8 h-8 text-cyan-400" />
             <div>
@@ -141,7 +141,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <BarChart3 className="w-8 h-8 text-cyan-400" />
           <div>

@@ -35,7 +35,7 @@ export default function DateFilterSelector({
       <div className="space-y-2">
         <Label>Time Period</Label>
         <Select value={dateFilter} onValueChange={onDateFilterChange}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder="Select period" />
           </SelectTrigger>
           <SelectContent>
@@ -49,7 +49,7 @@ export default function DateFilterSelector({
       </div>
       
       {dateFilter === 'custom' && onCustomDateRangeChange && (
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="space-y-2">
             <Label htmlFor="startDate">From</Label>
             <Input

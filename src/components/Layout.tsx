@@ -21,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background shadow-sm px-4">
+          <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background shadow-sm px-2 sm:px-4">
             <SidebarTrigger className="hidden text-muted-foreground hover:text-foreground hover:bg-accent md:flex" />
 
             <GlobalSearch />
@@ -51,7 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <AppUpdateBanner />
 
           {/* Main content */}
-          <main className="flex-1 p-3 pb-24 sm:p-4 sm:pb-24 lg:p-8 lg:pb-8">
+          <main className="flex-1 p-3 pb-[calc(8.5rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(8.5rem+env(safe-area-inset-bottom))] lg:p-8 lg:pb-8">
             <div className="bg-card text-card-foreground rounded-2xl shadow-md p-4 sm:p-6 lg:p-8 min-h-full">
               <ReadOnlyYearBanner />
               {children}

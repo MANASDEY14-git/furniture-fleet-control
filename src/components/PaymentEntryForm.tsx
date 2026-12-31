@@ -152,12 +152,12 @@ export default function PaymentEntryForm({ open, onOpenChange }: PaymentEntryFor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl w-[calc(100vw-1rem)] sm:w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-foreground">Add Transaction</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><Label>Type *</Label>
               <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -169,7 +169,7 @@ export default function PaymentEntryForm({ open, onOpenChange }: PaymentEntryFor
             </div>
             <div><Label>Amount *</Label><Input type="number" step="0.01" required placeholder="0.00" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} /></div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><Label>Date *</Label><Input type="date" required value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} /></div>
             <div><Label>Store *</Label>
               <Select value={formData.store_id} onValueChange={(value) => setFormData({ ...formData, store_id: value })} required>

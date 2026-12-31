@@ -301,7 +301,7 @@ export default function StockLedger({
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="h-8 w-8 p-0 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-900/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-10 w-10 md:h-8 md:w-8 p-0 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-900/20 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                     >
                       <Pencil className="w-4 h-4" />
                     </Button>

@@ -384,7 +384,7 @@ export default function OrderDetailsDialog({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 px-2"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10 p-0 sm:h-8 sm:w-8"
                             onClick={() => handleOpenRemoveModal(item)}
                             disabled={modifyLineMutation.isPending}
                           >
@@ -578,7 +578,7 @@ export default function OrderDetailsDialog({
 
   const tabbedContent = (
     <Tabs value={currentTab} onValueChange={setActiveTab} className="w-full">
-      <TabsList className={`w-full ${isMobile ? 'grid grid-cols-4' : ''}`}>
+      <TabsList className={`w-full ${isMobile ? 'flex overflow-x-auto whitespace-nowrap justify-start h-auto' : ''}`}>
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="items">Items</TabsTrigger>
         <TabsTrigger value="production">Production</TabsTrigger>
@@ -641,7 +641,7 @@ export default function OrderDetailsDialog({
 
       {/* Add Item Dialog */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent className="sm:max-w-[480px] max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add Item to Order</DialogTitle>
             <DialogDescription>
@@ -717,7 +717,7 @@ export default function OrderDetailsDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
             <Button
               variant="outline"
               onClick={() => setIsAddModalOpen(false)}
@@ -737,7 +737,7 @@ export default function OrderDetailsDialog({
 
       {/* Remove Item Confirmation Dialog */}
       <Dialog open={!!itemToRemove} onOpenChange={(open) => !open && setItemToRemove(null)}>
-        <DialogContent className="sm:max-w-[450px]">
+        <DialogContent className="sm:max-w-[450px] max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-center gap-2 text-destructive">
               <ShieldAlert className="h-5 w-5" />
@@ -778,7 +778,7 @@ export default function OrderDetailsDialog({
             </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
             <Button
               variant="outline"
               onClick={() => setItemToRemove(null)}

@@ -62,7 +62,7 @@ export default function AuditTrailViewer() {
           <div className="space-y-2">
             <label className="text-sm text-blue-200">Filter by Table</label>
             <Select value={selectedTable} onValueChange={setSelectedTable}>
-              <SelectTrigger className="neon-border bg-slate-800/50 text-blue-100 w-48">
+              <SelectTrigger className="neon-border bg-slate-800/50 text-blue-100 w-full sm:w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="futuristic-card">
@@ -122,7 +122,7 @@ export default function AuditTrailViewer() {
                             <Eye className="w-4 h-4" />
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="futuristic-card max-w-2xl">
+                        <DialogContent className="futuristic-card max-w-2xl w-[calc(100vw-1rem)] sm:w-full max-h-[85dvh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle className="text-cyan-300">Audit Details</DialogTitle>
                           </DialogHeader>

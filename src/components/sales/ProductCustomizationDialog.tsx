@@ -227,8 +227,8 @@ export default function ProductCustomizationDialog({
                                 value={option.material_id} 
                                 className={`text-blue-100 focus:bg-blue-800/30 ${!isAvailable ? 'text-orange-300' : ''}`}
                               >
-                                <div className="flex justify-between items-center w-full gap-4">
-                                  <span className="flex items-center gap-2">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1 whitespace-normal">
+                                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                     {option.option_name}
                                     {(option as any).is_default && (
                                       <span className="text-xs text-cyan-400">(Display)</span>
@@ -242,7 +242,7 @@ export default function ProductCustomizationDialog({
                                       </span>
                                     )}
                                   </span>
-                                  <span className={`text-xs ml-2 ${isAvailable ? 'text-green-300' : 'text-orange-300'}`}>
+                                  <span className={`text-xs sm:ml-2 ${isAvailable ? 'text-green-300' : 'text-orange-300'}`}>
                                     {isAvailable ? `✓ ${available} available` : `⚠ Low: ${available}/${needed}`}
                                   </span>
                                 </div>
@@ -357,7 +357,7 @@ export default function ProductCustomizationDialog({
             </Card>
           )}
 
-          <div className="flex gap-2 pt-4">
+          <div className="flex flex-col-reverse sm:flex-row gap-2 pt-4">
             <Button 
               onClick={handleComplete}
               disabled={!allCustomizationsSelected}

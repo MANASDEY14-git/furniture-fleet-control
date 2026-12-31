@@ -430,7 +430,7 @@ export default function ReorderIntelligence({ hideHeader = false }: { hideHeader
                   {/* Actionable items table (High & Medium confidence) */}
                   <Card className="border-border/60 shadow-sm overflow-hidden">
                     <CardHeader className="py-3 px-4 border-b border-border/40 bg-muted/20">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                         <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
                           Actionable Items ({actionableRows.length})
                         </span>

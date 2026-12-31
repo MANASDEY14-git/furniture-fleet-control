@@ -102,7 +102,7 @@ export function SupplierFilters({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-0.5 top-1/2 -translate-y-1/2 h-7 w-7"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-7 sm:w-7"
               onClick={() => {
                 setSearchInput('');
                 onChange({ ...filters, search: '' });
@@ -115,7 +115,7 @@ export function SupplierFilters({
 
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="h-9 w-9 relative shrink-0">
+            <Button variant="outline" size="icon" className="h-10 w-10 sm:h-9 sm:w-9 relative shrink-0">
               <SlidersHorizontal className="h-4 w-4" />
               {activeFilterCount > 0 && (
                 <Badge

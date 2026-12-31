@@ -91,6 +91,7 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 }
 
@@ -184,6 +185,33 @@
 
 .delivery-calendar .rbc-toolbar-label {
   @apply text-foreground font-semibold text-lg;
+}
+
+@media (max-width: 640px) {
+  .delivery-calendar .rbc-toolbar {
+    @apply flex-col items-stretch gap-2 mb-3;
+  }
+
+  .delivery-calendar .rbc-toolbar-label {
+    @apply text-sm text-center;
+  }
+
+  .delivery-calendar .rbc-btn-group {
+    @apply justify-center flex-wrap;
+  }
+
+  .delivery-calendar .rbc-toolbar button {
+    min-height: 40px;
+    @apply px-2.5 py-1.5 text-xs;
+  }
+
+  .delivery-calendar .rbc-header {
+    @apply py-1.5 px-1 text-xs;
+  }
+
+  .delivery-calendar .rbc-date-cell {
+    @apply p-1 text-xs;
+  }
 }
 
 /* Scrollbar styling */

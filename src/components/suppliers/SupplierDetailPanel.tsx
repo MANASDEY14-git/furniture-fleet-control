@@ -276,11 +276,11 @@ export function SupplierDetailPanel({
       ) : (
         <>
           {/* Full KPI cards for Overview tab or mobile */}
-          <div className={cn('grid gap-3 mb-3', isMobile ? 'grid-cols-3' : 'grid-cols-3')}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
             <Card className="bg-muted/30">
               <CardContent className="p-2.5 text-center">
                 <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Purchases</p>
-                <p className="text-sm font-bold text-primary">
+                <p className="text-sm font-bold text-primary tabular-nums">
                   ₹{totalPurchases.toLocaleString('en-IN')}
                 </p>
               </CardContent>
@@ -288,16 +288,16 @@ export function SupplierDetailPanel({
             <Card className="bg-muted/30">
               <CardContent className="p-2.5 text-center">
                 <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Payments</p>
-                <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   ₹{totalPayments.toLocaleString('en-IN')}
                 </p>
               </CardContent>
             </Card>
-            <Card className={cn('bg-muted/30', overallBalance >= 0 ? 'ring-1 ring-destructive/20' : 'ring-1 ring-emerald-500/20')}>
+            <Card className={cn('bg-muted/30 col-span-2 sm:col-span-1', overallBalance >= 0 ? 'ring-1 ring-destructive/20' : 'ring-1 ring-emerald-500/20')}>
               <CardContent className="p-2.5 text-center">
                 <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Balance</p>
                 <p className={cn(
-                  'text-base font-bold',
+                  'text-base font-bold tabular-nums',
                   overallBalance >= 0 ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
                 )}>
                   ₹{Math.abs(overallBalance).toLocaleString('en-IN')}
@@ -337,12 +337,12 @@ export function SupplierDetailPanel({
         onValueChange={setActiveTab} 
         className="flex-1 flex flex-col min-h-0"
       >
-        <TabsList className={cn('inline-flex w-auto shrink-0', isMobile && 'h-9')}>
-          <TabsTrigger value="overview" className={isMobile ? 'text-xs px-3' : ''}>Overview</TabsTrigger>
-          <TabsTrigger value="ledger" className={isMobile ? 'text-xs px-3' : ''}>Ledger</TabsTrigger>
-          <TabsTrigger value="purchases" className={isMobile ? 'text-xs px-3' : ''}>Purchases</TabsTrigger>
-          <TabsTrigger value="materials" className={isMobile ? 'text-xs px-3' : ''}>Materials</TabsTrigger>
-          <TabsTrigger value="payments" className={isMobile ? 'text-xs px-3' : ''}>Payments</TabsTrigger>
+        <TabsList className={cn('inline-flex w-full sm:w-auto overflow-x-auto justify-start scrollbar-none shrink-0', isMobile && 'h-9')}>
+          <TabsTrigger value="overview" className={cn('whitespace-nowrap shrink-0', isMobile && 'text-xs px-3')}>Overview</TabsTrigger>
+          <TabsTrigger value="ledger" className={cn('whitespace-nowrap shrink-0', isMobile && 'text-xs px-3')}>Ledger</TabsTrigger>
+          <TabsTrigger value="purchases" className={cn('whitespace-nowrap shrink-0', isMobile && 'text-xs px-3')}>Purchases</TabsTrigger>
+          <TabsTrigger value="materials" className={cn('whitespace-nowrap shrink-0', isMobile && 'text-xs px-3')}>Materials</TabsTrigger>
+          <TabsTrigger value="payments" className={cn('whitespace-nowrap shrink-0', isMobile && 'text-xs px-3')}>Payments</TabsTrigger>
         </TabsList>
 
         <div className="flex-1 overflow-auto mt-3">
@@ -436,9 +436,9 @@ export function SupplierDetailPanel({
           <TabsContent value="ledger" className="mt-0 flex-1 flex flex-col min-h-0">
             {/* Ledger - no Card wrapper for desktop, fills space */}
             <div className={cn('flex flex-col flex-1 min-h-0', !isMobile && 'border rounded-lg')}>
-              <div className="flex items-center justify-between gap-2 p-3 border-b shrink-0">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border-b shrink-0">
                 <span className="text-sm font-semibold">Transaction Ledger</span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <DateRangeSelector />
                   <ExportButton
                     data={exportData}
@@ -528,13 +528,13 @@ export function SupplierDetailPanel({
 
           <TabsContent value="materials" className="mt-0">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
                   <Package2 className="h-4 w-4" />
                   Material Purchases
                 </CardTitle>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-primary">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold text-primary tabular-nums">
                     ₹{totalMaterialPurchases.toLocaleString('en-IN')}
                   </span>
                   <DateRangeSelector />

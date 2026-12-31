@@ -94,7 +94,7 @@ export default function DeliveryList({
       {/* Compact Overdue Alert Banner - max 48px */}
       {activeTab === 'overdue' && filteredDeliveries.length > 0 && (
         <div className="px-2 pb-1.5 shrink-0">
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 h-10 max-h-12">
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30">
             <div className="flex items-center gap-1.5 min-w-0">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
               <span className="text-xs font-medium text-foreground truncate">
@@ -106,7 +106,7 @@ export default function DeliveryList({
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-7 px-2 text-xs shrink-0 hover:bg-amber-500/20"
+                  className="h-9 px-2 text-xs shrink-0 hover:bg-amber-500/20"
                   disabled={bulkMarkDelivered.isPending}
                 >
                   <CheckCircle className="w-3 h-3 mr-1" />

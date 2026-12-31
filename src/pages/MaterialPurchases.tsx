@@ -143,7 +143,7 @@ export default function MaterialPurchases({
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-3 gap-2 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
         <Card className="futuristic-card">
           <CardContent className="p-3 md:p-4">
             <div className="flex flex-col md:flex-row items-center md:justify-between gap-1">
@@ -168,7 +168,7 @@ export default function MaterialPurchases({
             </div>
           </CardContent>
         </Card>
-        <Card className="futuristic-card">
+        <Card className="futuristic-card col-span-2 sm:col-span-1">
           <CardContent className="p-3 md:p-4">
             <div className="flex flex-col md:flex-row items-center md:justify-between gap-1">
               <TrendingUp className="h-5 w-5 md:h-8 md:w-8 text-amber-400/50 hidden md:block" />

@@ -69,7 +69,7 @@ function Sparkline({ data, width = 120, height = 24 }: { data: number[]; width?:
     .join(' ');
 
   return (
-    <svg width={width} height={height} className="overflow-visible select-none">
+    <svg viewBox={`0 0 ${width} ${height}`} height={height} preserveAspectRatio="none" className="w-full max-w-[120px] overflow-visible select-none">
       <polyline
         fill="none"
         stroke="currentColor"
@@ -444,7 +444,7 @@ export default function CommandCenter() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-7 gap-4">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-7 gap-4">
         {[
           { label: 'Sales', val: `₹${latestKpi.sales_amount.toLocaleString('en-IN')}`, key: 'sales_amount', color: 'text-emerald-500' },
           { label: 'Collections', val: `₹${latestKpi.collections_amount.toLocaleString('en-IN')}`, key: 'collections_amount', color: 'text-indigo-500' },
@@ -471,7 +471,7 @@ export default function CommandCenter() {
 
       {/* Alerts Inbox Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-bold">Alert Inbox</h2>
             <Badge variant="outline" className="bg-primary/5 text-primary">
@@ -666,7 +666,7 @@ function AlertCard({ alert, users, onResolve, onSnooze, onAssign }: AlertCardPro
                   value={alert.assigned_to || 'none'}
                   onValueChange={(val) => onAssign(alert.id, val)}
                 >
-                  <SelectTrigger className="h-8 text-xs min-w-[130px] border-border bg-accent/40 hover:bg-accent">
+                  <SelectTrigger className="h-10 sm:h-8 text-xs min-w-[130px] border-border bg-accent/40 hover:bg-accent">
                     <SelectValue placeholder="Assign To" />
                   </SelectTrigger>
                   <SelectContent>
@@ -682,7 +682,7 @@ function AlertCard({ alert, users, onResolve, onSnooze, onAssign }: AlertCardPro
 
               {/* Snooze Options */}
               <Select onValueChange={(val) => onSnooze(alert.id, parseInt(val))}>
-                <SelectTrigger className="h-8 text-xs w-[90px] border-border bg-accent/40 hover:bg-accent">
+                <SelectTrigger className="h-10 sm:h-8 text-xs w-[90px] border-border bg-accent/40 hover:bg-accent">
                   <Moon className="w-3 h-3 mr-1 text-muted-foreground" />
                   Snooze
                 </SelectTrigger>
@@ -698,7 +698,7 @@ function AlertCard({ alert, users, onResolve, onSnooze, onAssign }: AlertCardPro
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-semibold text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50 border-emerald-500/20"
+                className="h-10 sm:h-8 text-xs font-semibold text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50 border-emerald-500/20"
                 onClick={() => onResolve(alert)}
               >
                 <Check className="w-3.5 h-3.5 mr-1" />

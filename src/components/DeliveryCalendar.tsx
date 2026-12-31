@@ -96,7 +96,7 @@ export default function DeliveryCalendar({
   }, [isMobile]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] md:h-[calc(100vh-5rem)]">
+    <div className={`flex flex-col ${hideHeader ? 'h-full min-h-[calc(100dvh-12rem)]' : 'h-[calc(100dvh-4rem)] md:h-[calc(100vh-5rem)]'}`}>
       {/* Unified Sticky Header (Mobile: merged header+tabs+search) */}
       <div className="sticky top-0 z-20 bg-background border-b border-border">
         {/* Title + View Toggle Row */}
@@ -117,11 +117,11 @@ export default function DeliveryCalendar({
             onValueChange={(v) => v && setViewMode(v as 'list' | 'calendar')}
             className="bg-muted/50 p-0.5 rounded-md"
           >
-            <ToggleGroupItem value="list" aria-label="List view" className="h-7 w-7 md:h-8 md:w-auto md:px-3 data-[state=on]:bg-background">
+            <ToggleGroupItem value="list" aria-label="List view" className="h-10 w-10 sm:h-8 sm:w-8 md:w-auto md:px-3 data-[state=on]:bg-background">
               <List className="w-4 h-4" />
               <span className="hidden md:inline text-sm ml-1.5">List</span>
             </ToggleGroupItem>
-            <ToggleGroupItem value="calendar" aria-label="Calendar view" className="h-7 w-7 md:h-8 md:w-auto md:px-3 data-[state=on]:bg-background">
+            <ToggleGroupItem value="calendar" aria-label="Calendar view" className="h-10 w-10 sm:h-8 sm:w-8 md:w-auto md:px-3 data-[state=on]:bg-background">
               <CalendarDays className="w-4 h-4" />
               <span className="hidden md:inline text-sm ml-1.5">Calendar</span>
             </ToggleGroupItem>
@@ -140,7 +140,7 @@ export default function DeliveryCalendar({
 
       {/* Main Content */}
       {viewMode === 'calendar' ? (
-        <div className="flex-1 p-4 overflow-auto">
+        <div className="flex-1 p-2 sm:p-4 overflow-auto">
           <DeliveryCalendarView
             events={deliveryEvents}
             onSelectEvent={handleCalendarEventClick}

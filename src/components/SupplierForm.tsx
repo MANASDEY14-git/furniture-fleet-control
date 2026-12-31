@@ -145,7 +145,7 @@ export default function SupplierForm({ trigger, supplier, onSuccess, onClose }: 
       <DialogTrigger asChild>
         {trigger}
       </DialogTrigger>
-      <DialogContent className="futuristic-card">
+      <DialogContent className="futuristic-card max-h-[90dvh] overflow-y-auto w-[calc(100vw-1.5rem)] sm:w-full">
         <DialogHeader>
           <DialogTitle className="text-cyan-300 glow-text">
             {supplier ? 'Update Supplier' : 'Add New Supplier'}

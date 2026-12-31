@@ -57,8 +57,8 @@ export function HubPage({
       </div>
       
       {/* Tab Navigation */}
-      <div className="border-b border-border">
-        <div className="flex overflow-x-auto whitespace-nowrap pb-px -mb-px gap-6 scrollbar-none">
+      <div className="relative border-b border-border">
+        <div className="flex overflow-x-auto whitespace-nowrap pb-px -mb-px gap-4 sm:gap-6 pr-6 sm:pr-0 scrollbar-none">
           {tabs.map((tab) => {
             const isActive = tab.id === activeTab?.id;
             return (
@@ -66,7 +66,7 @@ export function HubPage({
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id)}
                 className={cn(
-                  "py-3 text-sm font-medium border-b-2 transition-all px-1 focus:outline-none",
+                  "min-h-[44px] py-3 text-sm font-medium border-b-2 transition-all px-1 focus:outline-none",
                   isActive
                     ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30"
@@ -77,6 +77,10 @@ export function HubPage({
             );
           })}
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-card to-transparent sm:hidden"
+        />
       </div>
       
       {/* Tab Content */}

@@ -154,20 +154,20 @@ export default function GSTCompliance() {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-5 w-full max-w-4xl">
-          <TabsTrigger value="gstr1-hsn" className="gap-1.5 text-xs">
+        <TabsList className="flex h-auto w-full max-w-4xl overflow-x-auto justify-start flex-nowrap sm:grid sm:grid-cols-5">
+          <TabsTrigger value="gstr1-hsn" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             <Layers className="w-3.5 h-3.5" /> HSN Summary (T12)
           </TabsTrigger>
-          <TabsTrigger value="gstr1-b2cs" className="gap-1.5 text-xs">
+          <TabsTrigger value="gstr1-b2cs" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             <Users className="w-3.5 h-3.5" /> B2CS Retail (T7)
           </TabsTrigger>
-          <TabsTrigger value="gstr1-b2b" className="gap-1.5 text-xs">
+          <TabsTrigger value="gstr1-b2b" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             <Building className="w-3.5 h-3.5" /> B2B Invoices (T4)
           </TabsTrigger>
-          <TabsTrigger value="gstr3b" className="gap-1.5 text-xs">
+          <TabsTrigger value="gstr3b" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             <Calendar className="w-3.5 h-3.5" /> GSTR-3B Monthly
           </TabsTrigger>
-          <TabsTrigger value="gstin-tool" className="gap-1.5 text-xs">
+          <TabsTrigger value="gstin-tool" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             <Search className="w-3.5 h-3.5" /> GSTIN Validator
           </TabsTrigger>
         </TabsList>
@@ -175,7 +175,7 @@ export default function GSTCompliance() {
         {/* Tab 1: Table 12 HSN Summary */}
         <TabsContent value="gstr1-hsn" className="mt-4 space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
               <div>
                 <CardTitle className="text-base font-bold">GSTR-1 Table 12: HSN-wise Summary of Outward Supplies</CardTitle>
                 <CardDescription>Mandatory HSN disclosure for statutory tax filings</CardDescription>
@@ -185,6 +185,7 @@ export default function GSTCompliance() {
                 size="sm"
                 onClick={() => exportCSV(hsnData, 'GSTR1_Table12_HSN')}
                 disabled={!hsnData.length}
+                className="self-start sm:self-auto shrink-0"
               >
                 <Download className="w-3.5 h-3.5 mr-1" /> Export CSV
               </Button>
@@ -239,7 +240,7 @@ export default function GSTCompliance() {
         {/* Tab 2: Table 7 B2CS Small Retail Supplies */}
         <TabsContent value="gstr1-b2cs" className="mt-4 space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
               <div>
                 <CardTitle className="text-base font-bold">GSTR-1 Table 7: B2C (Small) Outward Supplies</CardTitle>
                 <CardDescription>Supplies made to unregistered retail end-consumers grouped by Place of Supply & Tax Rate</CardDescription>
@@ -301,7 +302,7 @@ export default function GSTCompliance() {
         {/* Tab 3: Table 4 B2B Supplies */}
         <TabsContent value="gstr1-b2b" className="mt-4 space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
               <div>
                 <CardTitle className="text-base font-bold">GSTR-1 Table 4: Taxable Outward Supplies to Registered Persons (B2B)</CardTitle>
                 <CardDescription>Invoices issued to business customers with valid GSTIN</CardDescription>
@@ -365,7 +366,7 @@ export default function GSTCompliance() {
         {/* Tab 4: GSTR-3B Monthly Return Summary */}
         <TabsContent value="gstr3b" className="mt-4 space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
               <div>
                 <CardTitle className="text-base font-bold">GSTR-3B: Monthly Tax Liability Summary</CardTitle>
                 <CardDescription>Table 3.1(a) Outward Taxable Supplies across accounting tax periods</CardDescription>

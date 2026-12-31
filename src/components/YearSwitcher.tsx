@@ -18,9 +18,9 @@ export function YearSwitcher() {
 
   return (
     <div className="flex items-center gap-2">
-      <Calendar className="w-4 h-4 text-muted-foreground" />
+      <Calendar className="hidden sm:block w-4 h-4 text-muted-foreground" />
       <Select value={selectedYear.id} onValueChange={setSelectedYearId}>
-        <SelectTrigger className="h-8 w-[160px] text-sm">
+        <SelectTrigger className="h-8 w-[110px] sm:w-[160px] text-sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

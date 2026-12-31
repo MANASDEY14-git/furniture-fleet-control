@@ -198,9 +198,9 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl w-[calc(100vw-1rem)] sm:w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <div className="flex items-center justify-between pb-2 border-b">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 pr-8 border-b text-left">
             <div>
               <DialogTitle className="text-xl font-bold flex items-center gap-2">
                 <span className="font-mono text-primary">Tally ERP</span>
@@ -210,7 +210,7 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
                 Standard double-entry booking requires total debits to equal total credits (Dr = Cr).
               </p>
             </div>
-            <Badge className={`${VOUCHER_CONFIG[voucherType].color} text-white font-mono px-3 py-1 text-sm`}>
+            <Badge className={`${VOUCHER_CONFIG[voucherType].color} text-white font-mono px-3 py-1 text-sm self-start sm:self-auto shrink-0`}>
               {VOUCHER_CONFIG[voucherType].label} ({VOUCHER_CONFIG[voucherType].key})
             </Badge>
           </div>
@@ -262,8 +262,84 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
             </div>
           </div>
 
-          {/* Lines Table */}
-          <div className="border rounded-lg overflow-hidden">
+          {/* Mobile Stacked Card Rows */}
+          <div className="md:hidden space-y-3">
+            {lines.map((line, idx) => (
+              <div key={idx} className="border rounded-lg p-3 space-y-2.5 bg-muted/20">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-28 shrink-0">
+                    <Select
+                      value={line.type}
+                      onValueChange={(val: 'Dr' | 'Cr') => handleLineChange(idx, 'type', val)}
+                    >
+                      <SelectTrigger className="h-10 font-mono font-bold text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Dr" className="text-blue-600 font-bold">By (Dr)</SelectItem>
+                        <SelectItem value="Cr" className="text-rose-600 font-bold">To (Cr)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex-1">
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="Amount (₹)"
+                      value={line.amount}
+                      onChange={(e) => handleLineChange(idx, 'amount', e.target.value)}
+                      required
+                      className="h-10 text-sm text-right font-mono font-semibold"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={lines.length <= 2}
+                    onClick={() => handleRemoveLine(idx)}
+                    className="h-10 w-10 p-0 text-muted-foreground hover:text-destructive shrink-0"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div>
+                  <Select
+                    value={line.account_id}
+                    onValueChange={(val) => handleLineChange(idx, 'account_id', val)}
+                  >
+                    <SelectTrigger className="h-10 text-xs">
+                      <SelectValue placeholder="Select Ledger Account..." />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-64">
+                      {selectableAccounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id} className="text-xs">
+                          <span className="font-mono text-muted-foreground mr-2">[{acc.code}]</span>
+                          <span className="font-medium">{acc.name}</span>
+                          <span className="text-[10px] text-muted-foreground ml-2">({acc.classification})</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Input
+                    type="text"
+                    placeholder="Narration for this leg (optional)"
+                    value={line.narration}
+                    onChange={(e) => handleLineChange(idx, 'narration', e.target.value)}
+                    className="h-10 text-xs"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Lines Table (Desktop) */}
+          <div className="hidden md:block border rounded-lg overflow-hidden">
             <Table>
               <TableHeader className="bg-muted/70">
                 <TableRow>
@@ -359,14 +435,14 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
           </div>
 
           {/* Action Row: Add Line & Auto Balance */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleAddLine}
-                className="h-8 text-xs gap-1.5"
+                className="h-9 sm:h-8 text-xs gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Entry Leg
@@ -377,7 +453,7 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
                   variant="secondary"
                   size="sm"
                   onClick={handleAutoBalance}
-                  className="h-8 text-xs gap-1.5 text-primary border-primary/20"
+                  className="h-9 sm:h-8 text-xs gap-1.5 text-primary border-primary/20"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                   Auto-Balance Difference ({formatCurrency(balanceState.diff)})
@@ -386,7 +462,7 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
             </div>
 
             {/* Luca Pacioli Balance Verification Card */}
-            <div className="flex items-center gap-4 text-xs font-mono bg-muted/50 px-4 py-2 rounded-lg border">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono bg-muted/50 px-3 sm:px-4 py-2 rounded-lg border">
               <div>
                 <span className="text-muted-foreground">Total Dr: </span>
                 <span className="font-bold text-blue-600">{formatCurrency(balanceState.totalDr)}</span>
@@ -395,7 +471,7 @@ export const AccountingVoucherDialog: React.FC<AccountingVoucherDialogProps> = (
                 <span className="text-muted-foreground">Total Cr: </span>
                 <span className="font-bold text-rose-600">{formatCurrency(balanceState.totalCr)}</span>
               </div>
-              <div className="border-l pl-3">
+              <div className="sm:border-l sm:pl-3">
                 {balanceState.isBalanced ? (
                   <Badge variant="outline" className="border-emerald-500 bg-emerald-50 text-emerald-700 font-sans gap-1 text-[11px]">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />

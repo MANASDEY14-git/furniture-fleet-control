@@ -321,7 +321,7 @@ export default function GSTTaxInvoiceDialog({
             <select
               value={copyType}
               onChange={(e) => setCopyType(e.target.value as any)}
-              className="h-9 rounded-md border border-input bg-background px-2.5 text-xs font-medium"
+              className="h-11 sm:h-9 rounded-md border border-input bg-background px-2.5 text-xs font-medium"
               aria-label="Invoice Copy Type"
             >
               <option value="Original For Recipient">Original For Recipient</option>
@@ -335,9 +335,10 @@ export default function GSTTaxInvoiceDialog({
         </DialogHeader>
 
         {/* Printable Statutory Invoice Document (Store Format) */}
+        <div className="overflow-x-auto -mx-2 px-2">
         <div
           id="gst-tax-invoice"
-          className="bg-white text-black p-4 sm:p-6 text-[11px] leading-snug font-sans select-text"
+          className="bg-white text-black p-4 sm:p-6 text-[11px] leading-snug font-sans select-text min-w-[680px]"
         >
           {/* Top Bar Above Border */}
           <div className="text-center mb-1">
@@ -705,6 +706,7 @@ export default function GSTTaxInvoiceDialog({
           <div className="text-center text-[10px] mt-1 text-black">
             This is a Computer Generated Invoice
           </div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>

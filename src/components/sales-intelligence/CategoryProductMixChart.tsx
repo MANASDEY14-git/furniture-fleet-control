@@ -2,6 +2,7 @@ import React from 'react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Layers, PieChart as PieChartIcon } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { CategoryPerformance } from '@/hooks/useSalesIntelligence';
 
 interface CategoryProductMixChartProps {
@@ -15,6 +16,8 @@ export function CategoryProductMixChart({
   title = 'Product Mix Intelligence & Category Breakdown',
   description = 'Category-wise analysis of sales revenue, profit margin, and volume units'
 }: CategoryProductMixChartProps) {
+  const isMobile = useIsMobile();
+
   if (!categories || categories.length === 0) return null;
 
   // Prepare data for Radar Chart
@@ -56,7 +59,7 @@ export function CategoryProductMixChart({
             <h3 className="text-xs font-bold uppercase text-muted-foreground text-center">Category Strengths Radar</h3>
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
+                <RadarChart cx="50%" cy="50%" outerRadius={isMobile ? '60%' : '75%'} data={radarData}>
                   <PolarGrid stroke="currentColor" className="text-border/60" />
                   <PolarAngleAxis dataKey="category" tick={{ fill: 'currentColor', fontSize: 11 }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} />
@@ -75,7 +78,7 @@ export function CategoryProductMixChart({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="category" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="category" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" height={50} interval={0} />
                   <YAxis tick={{ fontSize: 10 }} unit="L" />
                   <Tooltip formatter={formatTooltipCurrency} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />

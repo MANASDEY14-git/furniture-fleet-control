@@ -66,7 +66,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
             placeholder="Search salesperson by name, role, branch, or top category..."
             value={filters.searchQuery || ''}
             onChange={(e) => onChange({ ...filters, searchQuery: e.target.value })}
-            className="pl-9 h-9 text-xs border-border/60 bg-background/50 focus:bg-background transition-colors"
+            className="pl-9 h-10 sm:h-9 text-xs border-border/60 bg-background/50 focus:bg-background transition-colors"
           />
         </div>
 
@@ -77,7 +77,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
             value={filters.salespersonId || 'all'}
             onValueChange={(val) => onChange({ ...filters, salespersonId: val })}
           >
-            <SelectTrigger className="h-9 text-xs w-[160px] border-border/60 bg-background/50">
+            <SelectTrigger className="h-10 sm:h-9 text-xs w-full sm:w-[160px] border-border/60 bg-background/50">
               <SelectValue placeholder="All Salespeople" />
             </SelectTrigger>
             <SelectContent>
@@ -95,7 +95,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
             value={filters.storeId || 'all'}
             onValueChange={(val) => onChange({ ...filters, storeId: val })}
           >
-            <SelectTrigger className="h-9 text-xs w-[160px] border-border/60 bg-background/50">
+            <SelectTrigger className="h-10 sm:h-9 text-xs w-full sm:w-[160px] border-border/60 bg-background/50">
               <SelectValue placeholder="All Branches" />
             </SelectTrigger>
             <SelectContent>
@@ -111,7 +111,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
             value={filters.dateRange || 'this_month'}
             onValueChange={(val: any) => onChange({ ...filters, dateRange: val })}
           >
-            <SelectTrigger className="h-9 text-xs w-[140px] border-border/60 bg-background/50">
+            <SelectTrigger className="h-10 sm:h-9 text-xs w-full sm:w-[140px] border-border/60 bg-background/50">
               <SelectValue placeholder="This Month" />
             </SelectTrigger>
             <SelectContent>
@@ -127,7 +127,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
             value={filters.categoryId || 'all'}
             onValueChange={(val) => onChange({ ...filters, categoryId: val === 'all' ? undefined : val })}
           >
-            <SelectTrigger className="h-9 text-xs w-[150px] border-border/60 bg-background/50">
+            <SelectTrigger className="h-10 sm:h-9 text-xs w-full sm:w-[150px] border-border/60 bg-background/50">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -146,7 +146,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
               <Button
                 variant="outline"
                 size="sm"
-                className={`h-9 text-xs gap-1.5 border-border/60 ${
+                className={`h-10 sm:h-9 text-xs gap-1.5 border-border/60 ${
                   showAdvanced || hasActiveFilters ? 'bg-primary/10 border-primary/40 text-primary' : ''
                 }`}
               >
@@ -160,12 +160,12 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent align="end" className="w-80 p-4 space-y-4 border-border/60">
+            <PopoverContent align="end" className="w-[calc(100vw-2rem)] sm:w-80 p-4 space-y-4 border-border/60">
               <div className="flex items-center justify-between border-b pb-2">
                 <span className="font-semibold text-xs flex items-center gap-1.5">
                   <Filter className="h-3.5 w-3.5 text-primary" /> Advanced Threshold Filters
                 </span>
-                <Button variant="ghost" size="sm" onClick={handleReset} className="h-6 text-[11px] px-2 text-muted-foreground">
+                <Button variant="ghost" size="sm" onClick={handleReset} className="h-10 sm:h-6 text-[11px] px-2 text-muted-foreground">
                   Reset All
                 </Button>
               </div>
@@ -177,7 +177,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
                   value={filters.brand || 'all'}
                   onValueChange={(val) => onChange({ ...filters, brand: val === 'all' ? undefined : val })}
                 >
-                  <SelectTrigger className="h-8 text-xs border-border/60">
+                  <SelectTrigger className="h-10 sm:h-8 text-xs border-border/60">
                     <SelectValue placeholder="All Brands" />
                   </SelectTrigger>
                   <SelectContent>
@@ -196,7 +196,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
                   value={filters.customerType || 'all'}
                   onValueChange={(val) => onChange({ ...filters, customerType: val === 'all' ? undefined : val })}
                 >
-                  <SelectTrigger className="h-8 text-xs border-border/60">
+                  <SelectTrigger className="h-10 sm:h-8 text-xs border-border/60">
                     <SelectValue placeholder="All Customer Types" />
                   </SelectTrigger>
                   <SelectContent>
@@ -239,7 +239,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
 
               <Button
                 size="sm"
-                className="w-full text-xs h-8 bg-primary hover:bg-primary/90 mt-2"
+                className="w-full text-xs h-10 sm:h-8 bg-primary hover:bg-primary/90 mt-2"
                 onClick={() => setShowAdvanced(false)}
               >
                 Apply Filters
@@ -253,7 +253,7 @@ export function SalesFilters({ filters, onChange, salespeople = [] }: SalesFilte
               variant="ghost"
               size="sm"
               onClick={handleReset}
-              className="h-9 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
+              className="h-10 sm:h-9 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Reset</span>

@@ -103,7 +103,7 @@ export default function Collections({
           size={isMobile ? "sm" : "default"}
           onClick={download}
           disabled={!visible.length}
-          className="self-end sm:self-auto text-xs sm:text-sm"
+          className="h-10 sm:h-9 w-full sm:w-auto text-xs sm:text-sm"
         >
           <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" /> Export CSV
         </Button>
@@ -163,7 +163,7 @@ export default function Collections({
               variant={bucket === b.key ? 'default' : 'outline'}
               onClick={() => setBucket(b.key)}
               title={b.hint}
-              className={`shrink-0 text-xs h-8 px-3 rounded-full transition-all ${
+              className={`shrink-0 text-xs h-10 sm:h-8 px-3 rounded-full transition-all ${
                 bucket === b.key ? 'shadow-sm font-semibold' : 'text-muted-foreground'
               }`}
             >
@@ -178,12 +178,12 @@ export default function Collections({
             placeholder="Search customer name or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-8 h-10 w-full text-sm"
+            className="pl-9 pr-10 h-10 w-full text-sm"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+              className="absolute right-0 top-1/2 -translate-y-1/2 h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -317,13 +317,13 @@ export default function Collections({
                       {/* Mobile Actions: Call, WhatsApp, Profile */}
                       <div className="grid grid-cols-3 gap-2 pt-1">
                         {r.customer_phone ? (
-                          <Button size="sm" variant="outline" asChild className="h-9 text-xs">
+                          <Button size="sm" variant="outline" asChild className="h-11 sm:h-9 text-xs">
                             <a href={`tel:${r.customer_phone}`} className="flex items-center justify-center gap-1">
                               <Phone className="h-3.5 w-3.5 text-primary" /> Call
                             </a>
                           </Button>
                         ) : (
-                          <Button size="sm" variant="outline" disabled className="h-9 text-xs opacity-50">
+                          <Button size="sm" variant="outline" disabled className="h-11 sm:h-9 text-xs opacity-50">
                             <Phone className="h-3.5 w-3.5 mr-1" /> Call
                           </Button>
                         )}
@@ -333,7 +333,7 @@ export default function Collections({
                             size="sm"
                             variant="outline"
                             asChild
-                            className="h-9 text-xs border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+                            className="h-11 sm:h-9 text-xs border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
                           >
                             <a
                               href={`https://wa.me/${waNumber}?text=${waMessage}`}
@@ -345,7 +345,7 @@ export default function Collections({
                             </a>
                           </Button>
                         ) : (
-                          <Button size="sm" variant="outline" disabled className="h-9 text-xs opacity-50">
+                          <Button size="sm" variant="outline" disabled className="h-11 sm:h-9 text-xs opacity-50">
                             <MessageSquare className="h-3.5 w-3.5 mr-1" /> WhatsApp
                           </Button>
                         )}
@@ -355,12 +355,12 @@ export default function Collections({
                             size="sm"
                             variant="secondary"
                             onClick={() => navigate(`/customers/${r.customer_id}`)}
-                            className="h-9 text-xs"
+                            className="h-11 sm:h-9 text-xs"
                           >
                             Profile
                           </Button>
                         ) : (
-                          <Button size="sm" variant="secondary" disabled className="h-9 text-xs opacity-50">
+                          <Button size="sm" variant="secondary" disabled className="h-11 sm:h-9 text-xs opacity-50">
                             Profile
                           </Button>
                         )}

@@ -122,7 +122,7 @@ export const LedgerStatementView: React.FC = () => {
         <CardContent className="p-4">
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
             {/* Account Selector */}
-            <div className="flex-1 min-w-[280px]">
+            <div className="flex-1 min-w-0 w-full lg:min-w-[280px]">
               <label className="text-xs font-semibold text-muted-foreground block mb-1">
                 Select Ledger Account
               </label>
@@ -143,26 +143,28 @@ export const LedgerStatementView: React.FC = () => {
             </div>
 
             {/* Date Range & Presets */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">From</label>
-                <Input
-                  type="date"
-                  value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
-                  className="h-9 text-xs w-36"
-                />
+            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+                <div>
+                  <label className="text-xs font-semibold text-muted-foreground block mb-1">From</label>
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    className="h-9 text-xs w-full sm:w-36"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-muted-foreground block mb-1">To</label>
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="h-9 text-xs w-full sm:w-36"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">To</label>
-                <Input
-                  type="date"
-                  value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
-                  className="h-9 text-xs w-36"
-                />
-              </div>
-              <div className="flex items-end gap-1 pt-5">
+              <div className="flex flex-wrap items-end gap-1 pt-1 sm:pt-5">
                 <Button variant="outline" size="sm" onClick={() => setPreset('this_month')} className="h-9 text-xs">
                   This Month
                 </Button>
@@ -176,7 +178,7 @@ export const LedgerStatementView: React.FC = () => {
             </div>
 
             {/* Actions: Refresh, CSV, Print */}
-            <div className="flex items-end gap-2 pt-5 lg:pt-0">
+            <div className="flex flex-wrap items-end gap-2 pt-1 lg:pt-0">
               <Button variant="ghost" size="sm" onClick={() => refetch()} className="h-9 w-9 p-0">
                 <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
               </Button>

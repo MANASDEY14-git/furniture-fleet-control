@@ -102,24 +102,41 @@ export default function PaymentRecordDialog({
   const formFields = recordingPayment && (
     <div className="space-y-4">
       {/* Order Summary Cards */}
-      <div className="grid grid-cols-3 gap-2 p-3 bg-muted/60 border rounded-xl text-center">
-        <div className="min-w-0">
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Order Total</p>
-          <p className="text-base sm:text-lg font-bold text-foreground truncate">{formatCurrency(totalAmount)}</p>
-          <p className="text-[11px] text-muted-foreground truncate font-mono">#{recordingPayment.order_number}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 bg-muted/60 border rounded-xl text-left sm:text-center">
+        <div className="flex sm:flex-col items-center sm:items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Order Total</p>
+            <p className="text-[11px] text-muted-foreground truncate font-mono sm:hidden">#{recordingPayment.order_number}</p>
+          </div>
+          <p className="text-base sm:text-lg font-bold text-foreground tabular-nums shrink-0">{formatCurrency(totalAmount)}</p>
+          <p className="hidden sm:block text-[11px] text-muted-foreground truncate font-mono">#{recordingPayment.order_number}</p>
         </div>
-        <div className="min-w-0">
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Already Paid</p>
-          <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 truncate">{formatCurrency(alreadyPaid)}</p>
-          <p className="text-[11px] text-muted-foreground truncate">{recordingPayment.customer_name || 'Walk-in'}</p>
+        <div className="flex sm:flex-col items-center sm:items-center justify-between gap-2 min-w-0 border-t sm:border-t-0 pt-2 sm:pt-0">
+          <div className="min-w-0">
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Already Paid</p>
+            <p className="text-[11px] text-muted-foreground truncate sm:hidden">{recordingPayment.customer_name || 'Walk-in'}</p>
+          </div>
+          <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">{formatCurrency(alreadyPaid)}</p>
+          <p className="hidden sm:block text-[11px] text-muted-foreground truncate">{recordingPayment.customer_name || 'Walk-in'}</p>
         </div>
-        <div className="min-w-0">
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Balance Due</p>
-          <p className={`text-base sm:text-lg font-bold truncate ${isFullyPaid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+        <div className="flex sm:flex-col items-center sm:items-center justify-between gap-2 min-w-0 border-t sm:border-t-0 pt-2 sm:pt-0">
+          <div className="min-w-0">
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium">Balance Due</p>
+            <span
+              className={`inline-block sm:hidden text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                isFullyPaid
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+              }`}
+            >
+              {isFullyPaid ? 'Settled' : 'Payment Due'}
+            </span>
+          </div>
+          <p className={`text-base sm:text-lg font-bold tabular-nums shrink-0 ${isFullyPaid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
             {formatCurrency(currentDue)}
           </p>
           <span
-            className={`inline-block text-[10px] px-1.5 py-0.5 rounded font-medium ${
+            className={`hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded font-medium ${
               isFullyPaid
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
@@ -152,7 +169,7 @@ export default function PaymentRecordDialog({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 shrink-0"
+              className="h-10 sm:h-7 text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 shrink-0"
               onClick={() => setPaymentAmount(currentDue.toString())}
             >
               Pay Full Due ({formatCurrency(currentDue)})
@@ -183,7 +200,7 @@ export default function PaymentRecordDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs text-destructive hover:bg-destructive/20 underline shrink-0"
+                className="h-10 sm:h-7 text-xs text-destructive hover:bg-destructive/20 underline shrink-0"
                 onClick={() => setPaymentAmount(currentDue.toString())}
               >
                 Set to Max
@@ -226,7 +243,7 @@ export default function PaymentRecordDialog({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-7 px-2.5 text-xs bg-muted/70 hover:bg-muted"
+                    className="h-10 sm:h-7 px-2.5 text-xs bg-muted/70 hover:bg-muted"
                     onClick={() => setPaymentAmount(chip.toString())}
                   >
                     ₹{(chip / 1000).toLocaleString()}k
@@ -236,7 +253,7 @@ export default function PaymentRecordDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2.5 text-xs bg-muted/70 hover:bg-muted font-medium text-amber-600 dark:text-amber-400"
+                className="h-10 sm:h-7 px-2.5 text-xs bg-muted/70 hover:bg-muted font-medium text-amber-600 dark:text-amber-400"
                 onClick={() => setPaymentAmount(currentDue.toString())}
               >
                 Full Due
@@ -302,7 +319,7 @@ export default function PaymentRecordDialog({
       )}
 
       {paymentMethod === 'cheque' && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2">
             <label className="text-foreground font-semibold text-sm">Cheque No.</label>
             <Input

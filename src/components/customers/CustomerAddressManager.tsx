@@ -95,7 +95,7 @@ export function CustomerAddressManager({ customerId }: { customerId: string }) {
                   rows={3}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Contact Person</Label>
                   <Input
@@ -170,13 +170,13 @@ export function CustomerAddressManager({ customerId }: { customerId: string }) {
                     <Check className="w-3 h-3 mr-1" /> Set Default
                   </Button>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-900/20" onClick={() => handleEdit(address)}>
+                <Button variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-900/20" onClick={() => handleEdit(address)}>
                   <Edit2 className="w-4 h-4" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                  className="h-11 w-11 sm:h-8 sm:w-8 text-red-400 hover:text-red-300 hover:bg-red-900/20"
                   onClick={() => {
                     if (confirm('Are you sure you want to delete this address?')) {
                       deleteAddress.mutate({ id: address.id, customerId });

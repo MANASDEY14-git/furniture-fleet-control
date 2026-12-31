@@ -124,7 +124,7 @@ export default function DeliveryDetailPanel({
                   size="icon"
                   onClick={() => onNavigate('prev')}
                   disabled={!hasPrev}
-                  className="h-8 w-8"
+                  className="h-10 w-10 sm:h-8 sm:w-8"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
@@ -133,14 +133,14 @@ export default function DeliveryDetailPanel({
                   size="icon"
                   onClick={() => onNavigate('next')}
                   disabled={!hasNext}
-                  className="h-8 w-8"
+                  className="h-10 w-10 sm:h-8 sm:w-8"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </>
             )}
             {onClose && (
-              <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
+              <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 sm:h-8 sm:w-8">
                 <X className="w-4 h-4" />
               </Button>
             )}
@@ -291,7 +291,7 @@ export default function DeliveryDetailPanel({
                   <Calendar className="w-4 h-4 text-muted-foreground" />
                   <h3 className="font-semibold text-foreground">Reschedule Delivery</h3>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <Input
                     type="date"
                     value={newDeliveryDate}

@@ -386,6 +386,17 @@ export default function SalesTable({
     </AlertDialog>
   );
 
+  const cancelDialog = (
+    <CancelOrderDialog
+      open={!!cancellingOrder}
+      onOpenChange={(open) => !open && setCancellingOrder(null)}
+      onConfirm={handleCancelConfirm}
+      orderNumber={cancellingOrder?.order_number || ''}
+      itemCount={cancellingOrder?.sales_order_items?.filter((item: any) => !item.is_removed)?.reduce((sum: number, item: any) => sum + (item.quantity || 1), 0) || 0}
+      collectedAmount={Number(cancellingOrder?.total_paid || 0)}
+    />
+  );
+
   if (isMobile) {
     return (
       <div className="space-y-4">
@@ -421,6 +432,7 @@ export default function SalesTable({
             ))}
           </div>
         )}
+        {cancelDialog}
         {convertDialog}
       </div>
     );
@@ -610,14 +622,7 @@ export default function SalesTable({
         )}
       </CardContent>
       
-      <CancelOrderDialog
-        open={!!cancellingOrder}
-        onOpenChange={(open) => !open && setCancellingOrder(null)}
-        onConfirm={handleCancelConfirm}
-        orderNumber={cancellingOrder?.order_number || ''}
-        itemCount={cancellingOrder?.sales_order_items?.filter((item: any) => !item.is_removed)?.reduce((sum: number, item: any) => sum + (item.quantity || 1), 0) || 0}
-        collectedAmount={Number(cancellingOrder?.total_paid || 0)}
-      />
+      {cancelDialog}
       {convertDialog}
     </Card>
   );

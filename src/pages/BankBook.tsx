@@ -156,7 +156,7 @@ export default function BankBook({
         </Select>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label className="text-blue-200">From Date</Label>
           <Input
@@ -209,11 +209,11 @@ export default function BankBook({
                     <Filter className="w-4 h-4" />
                   </Button>
                 </DrawerTrigger>
-                <DrawerContent className="futuristic-card">
+                <DrawerContent className="futuristic-card max-h-[85dvh] flex flex-col">
                   <DrawerHeader>
                     <DrawerTitle className="text-cyan-300">Filter Transactions</DrawerTitle>
                   </DrawerHeader>
-                  <div className="p-4">
+                  <div className="p-4 overflow-y-auto flex-1">
                     <FiltersContent />
                   </div>
                 </DrawerContent>
@@ -229,11 +229,11 @@ export default function BankBook({
                   <Filter className="w-4 h-4" />
                 </Button>
               </DrawerTrigger>
-              <DrawerContent className="futuristic-card">
+              <DrawerContent className="futuristic-card max-h-[85dvh] flex flex-col">
                 <DrawerHeader>
                   <DrawerTitle className="text-cyan-300">Filter Transactions</DrawerTitle>
                 </DrawerHeader>
-                <div className="p-4">
+                <div className="p-4 overflow-y-auto flex-1">
                   <FiltersContent />
                 </div>
               </DrawerContent>
@@ -243,23 +243,23 @@ export default function BankBook({
         )}
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <Card className="futuristic-card">
             <CardContent className="p-3 text-center">
               <p className="text-xs text-blue-300">Receipts</p>
-              <p className="text-sm font-semibold text-green-400">{formatCurrency(summary.totalReceipts)}</p>
+              <p className="text-sm font-semibold text-green-400 tabular-nums whitespace-nowrap">{formatCurrency(summary.totalReceipts)}</p>
             </CardContent>
           </Card>
           <Card className="futuristic-card">
             <CardContent className="p-3 text-center">
               <p className="text-xs text-blue-300">Payments</p>
-              <p className="text-sm font-semibold text-red-400">{formatCurrency(summary.totalPayments)}</p>
+              <p className="text-sm font-semibold text-red-400 tabular-nums whitespace-nowrap">{formatCurrency(summary.totalPayments)}</p>
             </CardContent>
           </Card>
-          <Card className="futuristic-card">
+          <Card className="futuristic-card col-span-2 sm:col-span-1">
             <CardContent className="p-3 text-center">
               <p className="text-xs text-blue-300">Net</p>
-              <p className={`text-sm font-semibold ${summary.netBalance >= 0 ? 'text-cyan-400' : 'text-red-400'}`}>
+              <p className={`text-sm font-semibold tabular-nums whitespace-nowrap ${summary.netBalance >= 0 ? 'text-cyan-400' : 'text-red-400'}`}>
                 {formatCurrency(summary.netBalance)}
               </p>
             </CardContent>

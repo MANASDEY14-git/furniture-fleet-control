@@ -130,7 +130,7 @@ export function EnhancedBOMTable({ searchTerm, selectedCategory, selectedStore, 
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-muted-foreground" />
                 <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
@@ -145,11 +145,11 @@ export function EnhancedBOMTable({ searchTerm, selectedCategory, selectedStore, 
                   </SelectContent>
                 </Select>
               </div>
-              <Tabs value={viewMode} onValueChange={(value: any) => setViewMode(value)}>
-                <TabsList>
-                  <TabsTrigger value="table">Table</TabsTrigger>
-                  <TabsTrigger value="validation">Validation</TabsTrigger>
-                  <TabsTrigger value="analytics">Analytics</TabsTrigger>
+              <Tabs value={viewMode} onValueChange={(value: any) => setViewMode(value)} className="w-full sm:w-auto">
+                <TabsList className="w-full sm:w-auto overflow-x-auto justify-start">
+                  <TabsTrigger value="table" className="whitespace-nowrap shrink-0">Table</TabsTrigger>
+                  <TabsTrigger value="validation" className="whitespace-nowrap shrink-0">Validation</TabsTrigger>
+                  <TabsTrigger value="analytics" className="whitespace-nowrap shrink-0">Analytics</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -173,7 +173,79 @@ export function EnhancedBOMTable({ searchTerm, selectedCategory, selectedStore, 
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                  {/* Mobile card list */}
+                  <div className="space-y-3 md:hidden">
+                    {filteredBOMList.map((bom) => {
+                      const itemName = items.find(i => i.id === bom.item_id)?.name ?? bom.item_name;
+                      return (
+                        <div key={bom.id} className="rounded-lg border p-3 space-y-2.5 bg-card">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-medium text-foreground truncate">{itemName}</p>
+                              <p className="text-xs text-muted-foreground truncate">{bom.name || 'Unnamed BOM'}</p>
+                            </div>
+                            <div className="shrink-0">{getStatusBadge(bom)}</div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <Badge variant="outline">{bom.component_count} components</Badge>
+                            <span className="font-mono font-medium text-foreground tabular-nums">
+                              ₹{bom.estimated_cost.toFixed(2)}
+                            </span>
+                            <Badge variant="secondary">v{bom.version}</Badge>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t">
+                            {onSelectItem && (
+                              <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => {
+                                  const item = items.find(i => i.id === bom.item_id);
+                                  if (item) {
+                                    onSelectItem({ id: item.id, name: item.name });
+                                  }
+                                }}
+                                className="h-8 gap-1 bg-primary hover:bg-primary/80 text-xs"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                Manage
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedBOM(bom)}
+                              className="h-8 gap-1 text-xs"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              View
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(bom)}
+                              className="h-8 gap-1 text-xs"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                              Edit
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(bom.id)}
+                              className="h-8 px-2 text-destructive hover:bg-destructive/10 ml-auto"
+                              aria-label="Delete BOM"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="hidden md:block overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -283,6 +355,7 @@ export function EnhancedBOMTable({ searchTerm, selectedCategory, selectedStore, 
                     </TableBody>
                   </Table>
                 </div>
+                </>
               )}
             </TabsContent>
 

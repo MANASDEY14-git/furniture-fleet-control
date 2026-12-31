@@ -26,13 +26,13 @@ export default function SalesMetricsGrid({ filteredOrders }: SalesMetricsGridPro
   ];
 
   return (
-    <div className={isMobile ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 sm:grid-cols-3 gap-4"}>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       {metrics.map((metric, index) => (
         <Card key={index} title={metric.hint}>
-          <CardContent className={isMobile ? "p-4" : "pt-6"}>
-            <div className="text-center">
-              <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-muted-foreground mb-1`}>{metric.label}</p>
-              <p className={`${isMobile ? 'text-base' : 'text-2xl'} font-bold ${metric.color}`}>
+          <CardContent className="p-3 sm:p-4 sm:pt-6">
+            <div className={isMobile ? "flex items-center justify-between gap-2" : "text-center"}>
+              <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-muted-foreground ${isMobile ? '' : 'mb-1'}`}>{metric.label}</p>
+              <p className={`${isMobile ? 'text-base' : 'text-2xl'} font-bold tabular-nums ${metric.color}`}>
                 {metric.value}
               </p>
             </div>

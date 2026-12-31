@@ -131,7 +131,7 @@ export function BulkImportSalesDialog({ open, onOpenChange, onSuccessRefresh }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6 space-y-4">
+      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto p-6 space-y-4">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-emerald-600" /> Bulk Import Past Sales (CSV / Excel)
@@ -143,12 +143,12 @@ export function BulkImportSalesDialog({ open, onOpenChange, onSuccessRefresh }: 
 
         <div className="space-y-4 text-xs">
           {/* Step 1: Download Template */}
-          <div className="p-3 bg-accent/40 rounded-lg border flex items-center justify-between gap-2">
+          <div className="p-3 bg-accent/40 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="font-bold block">1. Download Template</span>
               <span className="text-[11px] text-muted-foreground">Get formatted sample file with 50-50 split columns</span>
             </div>
-            <Button size="sm" variant="outline" onClick={handleDownloadSample} className="h-8 text-xs gap-1 border-border/60">
+            <Button size="sm" variant="outline" onClick={handleDownloadSample} className="h-10 sm:h-8 text-xs gap-1 border-border/60">
               <Download className="h-3.5 w-3.5" /> Sample .xlsx
             </Button>
           </div>
@@ -165,7 +165,7 @@ export function BulkImportSalesDialog({ open, onOpenChange, onSuccessRefresh }: 
               type="file"
               accept=".xlsx, .xls, .csv"
               onChange={handleFileUpload}
-              className="h-9 text-xs cursor-pointer"
+              className="h-10 sm:h-9 text-xs cursor-pointer"
             />
 
             {file && (
@@ -176,14 +176,14 @@ export function BulkImportSalesDialog({ open, onOpenChange, onSuccessRefresh }: 
           </div>
         </div>
 
-        <DialogFooter className="pt-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="h-8 text-xs">
+        <DialogFooter className="pt-2 gap-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="h-10 sm:h-8 text-xs">
             Cancel
           </Button>
           <Button
             onClick={handleProcessImport}
             disabled={!file || isProcessing}
-            className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+            className="h-10 sm:h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
           >
             {isProcessing ? 'Importing...' : 'Upload & Import Sales'}
           </Button>

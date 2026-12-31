@@ -156,10 +156,10 @@ export default function BOMManagement({
       {/* Enhanced Tab Content */}
       <div className="space-y-6">
         <Tabs value={activeTab} onValueChange={(value: any) => setActiveTab(value)}>
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="list">BOM Overview</TabsTrigger>
-            <TabsTrigger value="analytics">Cost Analytics</TabsTrigger>
-            <TabsTrigger value="templates">Templates</TabsTrigger>
+          <TabsList className="flex w-full overflow-x-auto justify-start h-auto sm:grid sm:grid-cols-3">
+            <TabsTrigger value="list" className="whitespace-nowrap shrink-0">BOM Overview</TabsTrigger>
+            <TabsTrigger value="analytics" className="whitespace-nowrap shrink-0">Cost Analytics</TabsTrigger>
+            <TabsTrigger value="templates" className="whitespace-nowrap shrink-0">Templates</TabsTrigger>
           </TabsList>
           
           <TabsContent value="list" className="space-y-6">
@@ -185,7 +185,7 @@ export default function BOMManagement({
         {selectedItemForBOM && (
           <Card className="bg-slate-800/50 border-blue-500/30">
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <CardTitle className="text-cyan-300 flex items-center gap-2">
                   <Target className="w-5 h-5" />
                   Managing BOM: {selectedItemForBOM.name}

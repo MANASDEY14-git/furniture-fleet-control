@@ -111,7 +111,7 @@ export default function Settings() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 max-w-3xl bg-muted/60 p-1 border rounded-xl">
+        <TabsList className="grid h-auto w-full grid-cols-2 md:grid-cols-5 max-w-3xl bg-muted/60 p-1 border rounded-xl">
           <TabsTrigger value="registry" className="font-semibold text-xs py-2 rounded-lg">Store Registry</TabsTrigger>
           <TabsTrigger value="agents" className="font-semibold text-xs py-2 rounded-lg">Agents & Briefs</TabsTrigger>
           <TabsTrigger value="telegram" className="font-semibold text-xs py-2 rounded-lg">Telegram Bot</TabsTrigger>
@@ -129,7 +129,7 @@ export default function Settings() {
 
           {/* Stores Management */}
           <Card className="shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-lg">Stores Registry</CardTitle>
                 <CardDescription>Register physical branches or outlets.</CardDescription>
@@ -218,7 +218,7 @@ export default function Settings() {
 
           {/* Bank Accounts Management */}
           <Card className="shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-lg">Bank Accounts</CardTitle>
                 <CardDescription>Record store financial ledgers.</CardDescription>
@@ -324,7 +324,7 @@ export default function Settings() {
 
           {/* Categories Management */}
           <Card className="shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-lg">Category Database</CardTitle>
                 <CardDescription>Product and variant categories.</CardDescription>
@@ -400,7 +400,7 @@ export default function Settings() {
 
           {/* Labor Categories Management */}
           <Card className="shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-lg">Labor Categories</CardTitle>
                 <CardDescription>BOM Hourly Rates for manufacturing services.</CardDescription>
@@ -704,7 +704,7 @@ function AgentBriefingsList({ storeId }: { storeId?: string }) {
 
   return (
     <Card className="shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 border-b">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b">
         <div>
           <CardTitle className="text-base">Daily Briefing Logs</CardTitle>
           <CardDescription>Review compiled diagnostic outputs from department specialists.</CardDescription>

@@ -120,24 +120,24 @@ export default function FinancialStatements() {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={(val: any) => setActiveTab(val)} className="space-y-4">
-        <TabsList className="grid grid-cols-2 md:grid-cols-5 h-auto p-1 bg-muted/60">
-          <TabsTrigger value="pnl" className="py-2 text-xs font-semibold gap-1.5">
+        <TabsList className="flex overflow-x-auto justify-start flex-nowrap h-auto md:grid md:grid-cols-5 p-1 bg-muted/60 w-full">
+          <TabsTrigger value="pnl" className="py-2 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
             <TrendingUp className="h-4 w-4 text-emerald-600" />
             Profit & Loss (P&L)
           </TabsTrigger>
-          <TabsTrigger value="balance-sheet" className="py-2 text-xs font-semibold gap-1.5">
+          <TabsTrigger value="balance-sheet" className="py-2 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
             <Scale className="h-4 w-4 text-blue-600" />
             Balance Sheet
           </TabsTrigger>
-          <TabsTrigger value="aging" className="py-2 text-xs font-semibold gap-1.5">
+          <TabsTrigger value="aging" className="py-2 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
             <Clock className="h-4 w-4 text-amber-600" />
             Aging Analysis (AP/AR)
           </TabsTrigger>
-          <TabsTrigger value="brs" className="py-2 text-xs font-semibold gap-1.5">
+          <TabsTrigger value="brs" className="py-2 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
             <Building2 className="h-4 w-4 text-purple-600" />
             Bank Reconciliation
           </TabsTrigger>
-          <TabsTrigger value="ledger" className="py-2 text-xs font-semibold gap-1.5">
+          <TabsTrigger value="ledger" className="py-2 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0">
             <BookOpen className="h-4 w-4 text-teal-600" />
             Ledger Account View
           </TabsTrigger>
@@ -147,27 +147,27 @@ export default function FinancialStatements() {
         <TabsContent value="pnl" className="space-y-4">
           {/* Controls */}
           <Card className="border shadow-sm">
-            <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <CardContent className="p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <span className="text-xs font-semibold text-muted-foreground">Reporting Period:</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                   <Input
                     type="date"
                     value={pnlFromDate}
                     onChange={(e) => setPnlFromDate(e.target.value)}
-                    className="h-8 text-xs w-36"
+                    className="h-10 sm:h-8 text-xs w-full sm:w-36"
                   />
-                  <span className="text-xs text-muted-foreground">to</span>
+                  <span className="text-xs text-muted-foreground hidden sm:inline">to</span>
                   <Input
                     type="date"
                     value={pnlToDate}
                     onChange={(e) => setPnlToDate(e.target.value)}
-                    className="h-8 text-xs w-36"
+                    className="h-10 sm:h-8 text-xs w-full sm:w-36"
                   />
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => refetchPnL()} className="h-8 w-8 p-0">
+                <Button variant="ghost" size="sm" onClick={() => refetchPnL()} className="h-10 w-10 sm:h-8 sm:w-8 p-0">
                   <RefreshCw className={`h-4 w-4 ${pnlLoading ? 'animate-spin' : ''}`} />
                 </Button>
                 <Badge variant="outline" className="font-mono text-xs">
@@ -347,7 +347,7 @@ export default function FinancialStatements() {
                       Unbalanced Variance: {formatCurrency(balanceSheet.variance)}
                     </Badge>
                   )}
-                  <Button variant="ghost" size="sm" onClick={() => refetchBS()} className="h-8 w-8 p-0">
+                  <Button variant="ghost" size="sm" onClick={() => refetchBS()} className="h-10 w-10 sm:h-8 sm:w-8 p-0">
                     <RefreshCw className={`h-4 w-4 ${bsLoading ? 'animate-spin' : ''}`} />
                   </Button>
                 </div>
@@ -504,15 +504,15 @@ export default function FinancialStatements() {
         <TabsContent value="aging" className="space-y-4">
           {/* Controls: Receivables vs Payables */}
           <Card className="border shadow-sm">
-            <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="flex rounded-md shadow-sm border p-0.5 bg-muted/40">
+            <CardContent className="p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row rounded-md shadow-sm border p-0.5 bg-muted/40 w-full sm:w-auto">
                   <Button
                     type="button"
                     size="sm"
                     variant={agingType === 'receivables' ? 'default' : 'ghost'}
                     onClick={() => setAgingType('receivables')}
-                    className="h-8 text-xs font-semibold"
+                    className="h-10 sm:h-8 text-xs font-semibold flex-1 sm:flex-initial"
                   >
                     Sundry Debtors (Receivables)
                   </Button>
@@ -521,25 +521,25 @@ export default function FinancialStatements() {
                     size="sm"
                     variant={agingType === 'payables' ? 'default' : 'ghost'}
                     onClick={() => setAgingType('payables')}
-                    className="h-8 text-xs font-semibold"
+                    className="h-10 sm:h-8 text-xs font-semibold flex-1 sm:flex-initial"
                   >
                     Sundry Creditors (Payables)
                   </Button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                   <span className="text-xs text-muted-foreground font-medium">As of:</span>
                   <Input
                     type="date"
                     value={agingAsOfDate}
                     onChange={(e) => setAgingAsOfDate(e.target.value)}
-                    className="h-8 text-xs w-36"
+                    className="h-10 sm:h-8 text-xs w-full sm:w-36"
                   />
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => refetchAging()} className="h-8 w-8 p-0">
+                <Button variant="ghost" size="sm" onClick={() => refetchAging()} className="h-10 w-10 sm:h-8 sm:w-8 p-0">
                   <RefreshCw className={`h-4 w-4 ${agingLoading ? 'animate-spin' : ''}`} />
                 </Button>
               </div>
@@ -683,11 +683,11 @@ export default function FinancialStatements() {
         {/* TAB 4: BANK RECONCILIATION STATEMENT (BRS) */}
         <TabsContent value="brs" className="space-y-4">
           <Card className="border shadow-sm">
-            <CardContent className="p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-64">
+            <CardContent className="p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <div className="w-full sm:w-64">
                   <Select value={selectedBankId} onValueChange={setSelectedBankId}>
-                    <SelectTrigger className="h-8 text-xs">
+                    <SelectTrigger className="h-10 sm:h-8 text-xs">
                       <SelectValue placeholder="Select Bank Account..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -700,19 +700,19 @@ export default function FinancialStatements() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                   <span className="text-xs text-muted-foreground">Statement Date:</span>
                   <Input
                     type="date"
                     value={brsAsOfDate}
                     onChange={(e) => setBrsAsOfDate(e.target.value)}
-                    className="h-8 text-xs w-36"
+                    className="h-10 sm:h-8 text-xs w-full sm:w-36"
                   />
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => refetchBRS()} className="h-8 w-8 p-0">
+                <Button variant="ghost" size="sm" onClick={() => refetchBRS()} className="h-10 w-10 sm:h-8 sm:w-8 p-0">
                   <RefreshCw className={`h-4 w-4 ${brsLoading ? 'animate-spin' : ''}`} />
                 </Button>
               </div>

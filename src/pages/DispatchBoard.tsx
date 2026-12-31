@@ -47,11 +47,11 @@ function OrderCard({ row, onDeliver }: { row: DispatchRow; onDeliver: (row: Disp
       {row.customer_address && <p className="text-[11px] text-muted-foreground line-clamp-2">{row.customer_address}</p>}
       <div className="flex gap-2">
         {row.customer_phone && (
-          <Button size="sm" variant="outline" asChild className="h-7 px-2">
+          <Button size="sm" variant="outline" asChild className="h-10 sm:h-7 px-3 sm:px-2">
             <a href={`tel:${row.customer_phone}`}><Phone className="h-3 w-3 mr-1" /> Call</a>
           </Button>
         )}
-        <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => onDeliver(row)}>
+        <Button size="sm" variant="outline" className="h-10 sm:h-7 px-3 sm:px-2" onClick={() => onDeliver(row)}>
           <Check className="h-3 w-3 mr-1" /> Delivered
         </Button>
       </div>
@@ -195,7 +195,7 @@ export default function DispatchBoard({
           </CardHeader>
           <CardContent className="space-y-2">
             {performance.map((p) => (
-              <div key={p.month} className="flex items-center justify-between text-sm border-b last:border-0 py-1.5">
+              <div key={p.month} className="flex flex-wrap items-center justify-between gap-x-2 text-sm border-b last:border-0 py-1.5">
                 <span>{new Date(p.month).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>
                 <span className="text-muted-foreground">{p.delivered_count} delivered · {p.late_count} late</span>
                 <span className="font-semibold">{p.on_time_rate != null ? `${p.on_time_rate}%` : '—'}</span>
@@ -206,7 +206,7 @@ export default function DispatchBoard({
       )}
 
       <Dialog open={!!deliverRow} onOpenChange={(open) => { if (!open) { setDeliverRow(null); setDelayReason(''); } }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Mark #{deliverRow?.order_number} delivered</DialogTitle>
             <DialogDescription>
@@ -226,7 +226,7 @@ export default function DispatchBoard({
               />
             </div>
           )}
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setDeliverRow(null)}>Cancel</Button>
             <Button
               disabled={markDelivered.isPending || (isLate && !delayReason.trim())}
